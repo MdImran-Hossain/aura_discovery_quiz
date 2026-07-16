@@ -1,0 +1,181 @@
+<!-- ============================================================
+  Lifestyle Coaching pricing section — updated discounts
+  Drop this into the page where #sec-plans belongs.
+  Requires the Playfair Display + DM Sans font link and the
+  :root color variables already defined on the main page:
+  --teal, --grad (see <style> block below for the values used here).
+============================================================ -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:#38c0a8;
+  --grad:linear-gradient(135deg,#1858c0,#3090c8,#38c0a8);
+}
+body { font-family:'DM Sans', sans-serif; background:#0e1a2e; }
+#sec-plans { background:#0e1a2e; }
+
+/* ── sec-plans ── */#sec-plans .section {
+  padding:72px 80px;
+  position:relative;overflow:hidden;
+}#sec-plans .section::before {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 80% 10%,rgba(56,192,168,0.07),transparent 55%),
+    radial-gradient(ellipse 50% 50% at 10% 80%,rgba(24,88,192,0.1),transparent 55%);
+}#sec-plans /* HEADER */
+.header {position:relative;z-index:2;margin-bottom:64px;}#sec-plans .s-eye {font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:var(--teal);margin-bottom:14px;display:block;}#sec-plans .s-h2 {font-family:'Playfair Display',serif;font-size:52px;font-weight:400;line-height:1.08;letter-spacing:-0.025em;color:white;margin-bottom:16px;}#sec-plans .s-h2 em {font-style:italic;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}#sec-plans .s-sub {font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;line-height:1.7;max-width:500px;}#sec-plans /* CARDS */
+.cards {
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:16px;position:relative;z-index:2;
+  align-items:stretch;
+  margin-bottom:40px;
+}#sec-plans .card {
+  border-radius:24px;padding:36px 30px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  transition:all 0.3s cubic-bezier(0.34,1.1,0.64,1);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+}#sec-plans .card::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--grad);opacity:0;transition:opacity 0.3s;
+}#sec-plans .card:hover {
+  background:rgba(255,255,255,0.07);
+  border-color:rgba(56,192,168,0.2);
+  transform:translateY(-8px);
+  box-shadow:0 24px 56px rgba(0,0,0,0.3);
+}#sec-plans .card:hover::before {opacity:1;}#sec-plans /* Featured card */
+.card.featured {
+  background:rgba(255,255,255,0.08);
+  border-color:rgba(56,192,168,0.25);
+  transform:translateY(-12px);
+  box-shadow:0 20px 56px rgba(0,0,0,0.25);
+}#sec-plans .card.featured::before {opacity:1;}#sec-plans .card.featured:hover {transform:translateY(-18px);}#sec-plans .badge {
+  display:inline-block;font-size:9px;letter-spacing:0.14em;
+  text-transform:uppercase;background:var(--grad);color:white;
+  padding:4px 14px;border-radius:20px;margin-bottom:20px;
+}#sec-plans .plan-name {
+  font-family:'Playfair Display',serif;font-size:28px;font-weight:400;
+  color:white;margin-bottom:6px;
+}#sec-plans .plan-tag {
+  font-size:12px;color:rgba(255,255,255,0.4);font-weight:300;
+  line-height:1.6;margin-bottom:24px;min-height:48px;
+}#sec-plans .plan-price {
+  font-family:'Playfair Display',serif;font-size:52px;font-weight:500;
+  background:var(--grad);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;margin-bottom:4px;
+}#sec-plans .plan-bill {font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:28px;font-weight:300;}#sec-plans .plan-feats {list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:32px;flex:1;}#sec-plans .plan-feat {font-size:13px;color:rgba(255,255,255,0.7);display:flex;align-items:flex-start;gap:10px;font-weight:300;}#sec-plans .plan-check {color:var(--teal);flex-shrink:0;font-size:13px;margin-top:1px;}#sec-plans .plan-cta {
+  width:100%;padding:13px;border-radius:40px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;
+  letter-spacing:0.1em;text-transform:uppercase;transition:all 0.15s;
+}#sec-plans .plan-cta.primary {background:var(--grad);color:white;box-shadow:0 4px 20px rgba(24,88,192,0.3);}#sec-plans .plan-cta.primary:hover {filter:brightness(1.08);transform:translateY(-1px);}#sec-plans .plan-cta.outline {background:transparent;color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.15);}#sec-plans .plan-cta.outline:hover {border-color:rgba(56,192,168,0.4);color:white;}#sec-plans /* FOOTNOTE */
+.footnote {
+  position:relative;z-index:2;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:16px;
+  padding:20px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+}#sec-plans .footnote-text {font-size:13px;color:rgba(255,255,255,0.45);font-weight:300;line-height:1.6;}#sec-plans .footnote-text strong {color:rgba(255,255,255,0.75);font-weight:500;}#sec-plans .footnote-link {
+  font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--teal);white-space:nowrap;cursor:pointer;transition:opacity 0.15s;flex-shrink:0;
+}#sec-plans .footnote-link:hover {opacity:0.7;}
+#sec-plans .plan-perk {
+  display:flex;align-items:center;gap:10px;
+  background:rgba(56,192,168,0.08);
+  border:1px solid rgba(56,192,168,0.25);
+  border-radius:12px;padding:12px 16px;margin-bottom:20px;
+}
+#sec-plans .plan-perk-star {color:var(--teal);font-size:14px;flex-shrink:0;}
+#sec-plans .plan-perk-text {font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;line-height:1.4;}
+#sec-plans .plan-coupon {
+  display:flex;align-items:center;gap:10px;
+  background:rgba(230,180,110,0.08);
+  border:1px dashed rgba(230,180,110,0.35);
+  border-radius:12px;padding:10px 16px;margin-bottom:14px;
+}
+#sec-plans .plan-coupon-icon {color:#e6b46e;font-size:13px;flex-shrink:0;}
+#sec-plans .plan-coupon-text {font-size:12px;color:rgba(255,255,255,0.75);font-weight:500;}
+#sec-plans .plan-fine {font-size:10.5px;color:rgba(255,255,255,0.35);font-weight:300;line-height:1.5;margin-bottom:16px;}
+</style>
+
+<div id="sec-plans">
+<section class="section">
+  <div class="header">
+    <span class="s-eye">Lifestyle coaching</span>
+    <h2 class="s-h2">Add coaching.<br><em>Amplify results.</em></h2>
+    <p class="s-sub">Medication is the foundation. Coaching is the multiplier. Certified trainer and registered nutritionist — available alongside your protocol or completely standalone.</p>
+  </div>
+
+  <div class="cards">
+
+    <!-- Core -->
+    <div class="card">
+      <div class="plan-name">Aura Core</div>
+      <div class="plan-tag">Monthly sessions with a trainer and nutritionist. Personalized plans, async check-ins, Discord community.</div>
+      <div class="plan-price">$169</div>
+      <div class="plan-bill">per month · billed monthly</div>
+      <div class="plan-perk"><span class="plan-perk-star">★</span><span class="plan-perk-text">5% site-wide discount on all products</span></div>
+      <ul class="plan-feats">
+        <li class="plan-feat"><span class="plan-check">✓</span>1x trainer + 1x nutritionist session/month</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Monthly workout + meal plan</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Async check-in between sessions</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Private Aura Discord community</li>
+      </ul>
+      <div class="plan-coupon"><span class="plan-coupon-icon">🎟</span><span class="plan-coupon-text">20% off your next order</span></div>
+      <div class="plan-fine">* Members receive discounted à la carte rates on extra sessions and classes.</div>
+      <button class="plan-cta outline">Get Started</button>
+    </div>
+
+    <!-- Elevate — featured -->
+    <div class="card featured">
+      <div class="badge">Most Popular</div>
+      <div class="plan-name">Aura Elevate</div>
+      <div class="plan-tag">Biweekly sessions — the cadence that actually drives results. Includes one Saturday group class per month.</div>
+      <div class="plan-price">$269</div>
+      <div class="plan-bill">per month · billed monthly</div>
+      <div class="plan-perk"><span class="plan-perk-star">★</span><span class="plan-perk-text">10% site-wide discount on all products</span></div>
+      <ul class="plan-feats">
+        <li class="plan-feat"><span class="plan-check">✓</span>2x trainer + 2x nutritionist sessions/month</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Biweekly updated workout + meal plan</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Async check-in between sessions</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>1x Saturday group class included</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Private Aura Discord community</li>
+      </ul>
+      <div class="plan-coupon"><span class="plan-coupon-icon">🎟</span><span class="plan-coupon-text">25% off your next order</span></div>
+      <div class="plan-fine">* Members receive discounted à la carte rates on extra sessions and classes.</div>
+      <button class="plan-cta primary">Get Started</button>
+    </div>
+
+    <!-- Complete -->
+    <div class="card">
+      <div class="plan-name">Aura Complete</div>
+      <div class="plan-tag">Weekly sessions, priority access, direct messaging, and a quarterly progress report co-authored by both specialists.</div>
+      <div class="plan-price">$419</div>
+      <div class="plan-bill">per month · billed monthly</div>
+      <div class="plan-perk"><span class="plan-perk-star">★</span><span class="plan-perk-text">15% site-wide discount on all products</span></div>
+      <ul class="plan-feats">
+        <li class="plan-feat"><span class="plan-check">✓</span>4x trainer + 4x nutritionist sessions/month</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Weekly updated workout + meal plan</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Full Saturday group class access</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Priority scheduling + direct messaging</li>
+        <li class="plan-feat"><span class="plan-check">✓</span>Quarterly progress report</li>
+      </ul>
+      <div class="plan-coupon"><span class="plan-coupon-icon">🎟</span><span class="plan-coupon-text">30% off your next order</span></div>
+      <div class="plan-fine">* Members receive discounted à la carte rates on extra sessions and classes.</div>
+      <button class="plan-cta outline">Get Started</button>
+    </div>
+
+  </div>
+
+  <!-- Footnote about other tracks -->
+  <div class="footnote">
+    <div class="footnote-text">
+      Prefer to focus on one? <strong>Training-only from $99/mo · Nutrition-only from $109/mo.</strong> Same async check-ins and Discord access. Coaching is independent from your medical provider and available with or without a prescription.
+    </div>
+    <span class="footnote-link">Compare all plans →</span>
+  </div>
+
+</section>
+</div>

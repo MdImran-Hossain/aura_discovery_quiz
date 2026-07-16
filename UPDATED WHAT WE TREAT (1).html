@@ -1,0 +1,363 @@
+<!--
+  "What We Treat" section — standalone, drop-in replacement.
+  Paste the <link> font tag + <style> block into your <head>,
+  and the <div id="sec-categories">...</div> + <script> where the
+  section currently lives. Uses the same CSS variables/fonts as the
+  rest of the homepage (--teal, --midnight, --slate, --border, --grad-*).
+
+  Changes from the original:
+  - Product rows no longer show a method/category tag chip — just the product name.
+  - Weight Loss / Peptides / Aesthetics / Sexual Wellness product + stack lists
+    updated to match the WizDoc Products_Selling Cadence Guide.
+  - Hormones tab: Products/Stacks toggle removed entirely. Replaced with a
+    Men / Women toggle showing pricing tiers (2 tiers for Men, 3 for Women),
+    each noting labs + provider visit are included.
+  - .panel is a fixed height so the box doesn't resize when switching tabs
+    or toggles, regardless of how much content is in each one.
+-->
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --teal:#38c0a8;
+  --midnight:#0e1a2e;
+  --slate:#5068a0;
+  --ice:#f5f8ff;
+  --border:#d8e4f8;
+  --grad-wl:linear-gradient(135deg,#1858c0,#3090c8,#38c0a8);
+  --grad-hr:linear-gradient(135deg,#2a4a7f,#4a6fa8,#6b8cae);
+  --grad-pe:linear-gradient(135deg,#3d1878,#7030c0,#a89bc2);
+  --grad-ae:linear-gradient(135deg,#a01848,#c03870,#d4876e);
+  --grad-sw:linear-gradient(135deg,#6a1058,#982878,#c4889a);
+}
+#sec-categories * { box-sizing: border-box; }
+#sec-categories { background: #f5f8ff; font-family:'DM Sans',sans-serif; }
+
+#sec-categories .section-header {padding:80px 80px 48px;}
+#sec-categories .s-eye {font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:var(--teal);margin-bottom:14px;display:block;}
+#sec-categories .s-h2 {font-family:'Playfair Display',serif;font-size:52px;font-weight:400;line-height:1.08;letter-spacing:-0.025em;color:var(--midnight);margin-bottom:14px;}
+#sec-categories .s-h2 em {font-style:italic;background:var(--grad-wl);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#sec-categories .s-sub {font-size:16px;color:var(--slate);font-weight:300;line-height:1.7;max-width:520px;}
+
+#sec-categories .tab-wrap {padding:0 80px 80px;}
+#sec-categories input[type=radio] {display:none;}
+#sec-categories .tab-row {display:flex;border-bottom:1px solid var(--border);}
+#sec-categories .tab {padding:14px 28px;cursor:pointer;font-family:'Playfair Display',serif;font-size:15px;color:var(--slate);position:relative;transition:color 0.2s;user-select:none;}
+#sec-categories .tab::after {content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;opacity:0;transition:opacity 0.2s;}
+#sec-categories #c0:checked ~ .tab-wrap .tab[for=c0] {color:var(--midnight);}
+#sec-categories #c1:checked ~ .tab-wrap .tab[for=c1] {color:var(--midnight);}
+#sec-categories #c2:checked ~ .tab-wrap .tab[for=c2] {color:var(--midnight);}
+#sec-categories #c3:checked ~ .tab-wrap .tab[for=c3] {color:var(--midnight);}
+#sec-categories #c4:checked ~ .tab-wrap .tab[for=c4] {color:var(--midnight);}
+#sec-categories #c0:checked ~ .tab-wrap .tab[for=c0]::after {opacity:1;background:var(--grad-wl);}
+#sec-categories #c1:checked ~ .tab-wrap .tab[for=c1]::after {opacity:1;background:var(--grad-hr);}
+#sec-categories #c2:checked ~ .tab-wrap .tab[for=c2]::after {opacity:1;background:var(--grad-pe);}
+#sec-categories #c3:checked ~ .tab-wrap .tab[for=c3]::after {opacity:1;background:var(--grad-ae);}
+#sec-categories #c4:checked ~ .tab-wrap .tab[for=c4]::after {opacity:1;background:var(--grad-sw);}
+
+/* Fixed-size panel — same box regardless of tab or toggle content */
+#sec-categories .panel {display:none;height:600px;border-radius:0 0 24px 24px;border:1px solid var(--border);border-top:none;box-shadow:0 24px 64px rgba(24,88,192,0.07);overflow:hidden;}
+#sec-categories #c0:checked ~ .tab-wrap .p0 {display:flex;}
+#sec-categories #c1:checked ~ .tab-wrap .p1 {display:flex;}
+#sec-categories #c2:checked ~ .tab-wrap .p2 {display:flex;}
+#sec-categories #c3:checked ~ .tab-wrap .p3 {display:flex;}
+#sec-categories #c4:checked ~ .tab-wrap .p4 {display:flex;}
+
+#sec-categories .p0 {background:linear-gradient(135deg,#eaf6ff,#e4f6f2,#dff2ee);}
+#sec-categories .p1 {background:linear-gradient(135deg,#e6ecf8,#e2eef8,#ddeef8);}
+#sec-categories .p2 {background:linear-gradient(135deg,#f0ecff,#ede8fc,#e8e4fa);}
+#sec-categories .p3 {background:linear-gradient(135deg,#fef2ec,#fde6e4,#fce0ea);}
+#sec-categories .p4 {background:linear-gradient(135deg,#fceef6,#faecf4,#f6e4f0);}
+
+#sec-categories .panel-left {width:52%;height:100%;padding:52px 48px 52px 52px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid rgba(14,26,46,0.07);}
+#sec-categories .panel-right {width:48%;height:100%;padding:36px 44px 36px 40px;display:flex;flex-direction:column;overflow:hidden;}
+
+#sec-categories .p-cat {font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(14,26,46,0.3);margin-bottom:10px;}
+#sec-categories .p-name {font-family:'Playfair Display',serif;font-size:52px;font-weight:400;line-height:1.0;color:var(--midnight);letter-spacing:-0.02em;margin-bottom:16px;}
+#sec-categories .p-name em {font-style:italic;}
+#sec-categories .p-stat {display:flex;align-items:baseline;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(14,26,46,0.08);}
+#sec-categories .p-stat-n {font-family:'Playfair Display',serif;font-size:34px;font-weight:500;line-height:1;}
+#sec-categories .p-stat-l {font-size:12px;color:var(--slate);font-weight:300;max-width:200px;line-height:1.4;}
+#sec-categories .p-desc {font-size:14px;color:var(--slate);line-height:1.75;font-weight:300;margin-bottom:28px;}
+
+#sec-categories .p0 .p-name em, #sec-categories .p0 .p-stat-n {background:var(--grad-wl);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#sec-categories .p1 .p-name em, #sec-categories .p1 .p-stat-n {background:var(--grad-hr);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#sec-categories .p2 .p-name em, #sec-categories .p2 .p-stat-n {background:var(--grad-pe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#sec-categories .p3 .p-name em, #sec-categories .p3 .p-stat-n {background:var(--grad-ae);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#sec-categories .p4 .p-name em, #sec-categories .p4 .p-stat-n {background:var(--grad-sw);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+#sec-categories .p-cta {display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;padding:13px 26px;border-radius:40px;border:none;cursor:pointer;color:white;transition:all 0.15s;align-self:flex-start;}
+#sec-categories .p-cta:hover {transform:translateY(-1px);filter:brightness(1.05);}
+#sec-categories .p0 .p-cta {background:var(--grad-wl);box-shadow:0 4px 16px rgba(24,88,192,0.2);}
+#sec-categories .p1 .p-cta {background:var(--grad-hr);box-shadow:0 4px 16px rgba(42,74,127,0.2);}
+#sec-categories .p2 .p-cta {background:var(--grad-pe);box-shadow:0 4px 16px rgba(61,24,120,0.2);}
+#sec-categories .p3 .p-cta {background:var(--grad-ae);box-shadow:0 4px 16px rgba(160,24,72,0.2);}
+#sec-categories .p4 .p-cta {background:var(--grad-sw);box-shadow:0 4px 16px rgba(106,16,88,0.2);}
+
+/* Toggle (Products/Stacks on tabs 0,2,3,4 — Men/Women on Hormones) */
+#sec-categories .right-toggle {display:flex;gap:6px;margin-bottom:22px;background:rgba(14,26,46,0.06);border-radius:40px;padding:4px;align-self:flex-start;flex-shrink:0;}
+#sec-categories .toggle-btn {font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.06em;padding:7px 18px;border-radius:40px;border:none;cursor:pointer;background:transparent;color:rgba(14,26,46,0.45);transition:all 0.18s;}
+#sec-categories .toggle-btn.active {background:white;color:var(--midnight);box-shadow:0 2px 8px rgba(14,26,46,0.1);}
+
+/* Products (no tag chip — name + one-line description + arrow) */
+#sec-categories .products-view {display:flex;flex-direction:column;gap:8px;}
+#sec-categories .product-row {display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 16px;background:rgba(255,255,255,0.55);border:1px solid rgba(255,255,255,0.85);border-radius:12px;backdrop-filter:blur(8px);cursor:pointer;transition:all 0.15s;}
+#sec-categories .product-row:hover {background:rgba(255,255,255,0.9);transform:translateX(3px);}
+#sec-categories .product-dot {width:5px;height:5px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:6px;}
+#sec-categories .product-info {flex:1;}
+#sec-categories .product-name {font-size:13px;font-weight:500;color:var(--midnight);margin-bottom:2px;}
+#sec-categories .product-desc {font-size:11px;color:var(--slate);font-weight:300;line-height:1.4;}
+#sec-categories .product-arr {font-size:12px;color:rgba(14,26,46,0.2);transition:color 0.15s;flex-shrink:0;margin-top:3px;}
+#sec-categories .product-row:hover .product-arr {color:var(--midnight);}
+#sec-categories .view-all {font-size:11px;color:var(--slate);text-align:right;padding-top:10px;cursor:pointer;transition:color 0.15s;}
+#sec-categories .view-all:hover {color:var(--midnight);}
+
+/* Stacks */
+#sec-categories .stacks-view {display:none;flex-direction:column;gap:10px;}
+#sec-categories .stack-card {background:rgba(255,255,255,0.55);border:1px solid rgba(255,255,255,0.85);border-radius:14px;padding:15px 18px;backdrop-filter:blur(8px);transition:all 0.2s;cursor:pointer;}
+#sec-categories .stack-card:hover {background:rgba(255,255,255,0.9);transform:translateX(3px);box-shadow:0 8px 24px rgba(0,0,0,0.06);}
+#sec-categories .stack-top {display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+#sec-categories .stack-badge {font-size:9px;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:20px;font-weight:500;background:rgba(14,26,46,0.07);color:rgba(14,26,46,0.4);}
+#sec-categories .stack-name {font-size:13px;font-weight:500;color:var(--midnight);margin-bottom:3px;}
+#sec-categories .stack-desc {font-size:11px;color:var(--slate);line-height:1.5;font-weight:300;}
+#sec-categories .stack-arr {font-size:12px;color:rgba(14,26,46,0.2);transition:color 0.15s;}
+#sec-categories .stack-card:hover .stack-arr {color:var(--midnight);}
+
+/* Hormones — tiers */
+#sec-categories .tiers-view {display:none;flex-direction:column;gap:10px;}
+#sec-categories .hr-note {display:flex;align-items:center;gap:8px;font-size:11px;color:var(--slate);font-weight:500;margin-bottom:16px;flex-shrink:0;}
+#sec-categories .hr-note-check {width:16px;height:16px;border-radius:50%;background:var(--grad-hr);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+#sec-categories .tier-card {background:rgba(255,255,255,0.55);border:1px solid rgba(255,255,255,0.85);border-radius:14px;padding:14px 18px;backdrop-filter:blur(8px);transition:all 0.2s;cursor:pointer;}
+#sec-categories .tier-card:hover {background:rgba(255,255,255,0.9);transform:translateX(3px);box-shadow:0 8px 24px rgba(0,0,0,0.06);}
+#sec-categories .tier-top {display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+#sec-categories .tier-name {font-family:'Playfair Display',serif;font-size:15px;font-weight:500;color:var(--midnight);}
+#sec-categories .tier-includes {font-size:12px;color:var(--midnight);line-height:1.4;margin-bottom:3px;}
+#sec-categories .tier-forms {font-size:10.5px;color:var(--slate);font-weight:300;}
+</style>
+
+<div id="sec-categories">
+<div class="section-header">
+  <span class="s-eye">What we treat</span>
+  <h2 class="s-h2">Five categories.<br>One <em>platform.</em></h2>
+  <p class="s-sub">Everything from GLP-1 weight loss and hormone optimization to peptides, aesthetics, and sexual wellness — all clinician-prescribed, all 50 states.</p>
+</div>
+
+<input type="radio" name="cat" id="c0" checked>
+<input type="radio" name="cat" id="c1">
+<input type="radio" name="cat" id="c2">
+<input type="radio" name="cat" id="c3">
+<input type="radio" name="cat" id="c4">
+
+<div class="tab-wrap">
+  <div class="tab-row">
+    <label class="tab" for="c0">Weight Loss</label>
+    <label class="tab" for="c1">Hormones</label>
+    <label class="tab" for="c2">Peptides</label>
+    <label class="tab" for="c3">Aesthetics</label>
+    <label class="tab" for="c4">Sexual Wellness</label>
+  </div>
+
+  <!-- WEIGHT LOSS -->
+  <div class="panel p0">
+    <div class="panel-left">
+      <div>
+        <div class="p-cat">Category 01</div>
+        <div class="p-name"><em>Weight Loss</em></div>
+        <div class="p-stat"><span class="p-stat-n">15%+</span><span class="p-stat-l">avg. body weight reduction in GLP-1 clinical studies</span></div>
+        <p class="p-desc">GLP-1 therapies, oral options, and metabolic protocols — personalized to your biology and adjusted as you progress. Semaglutide, tirzepatide, and needle-free alternatives, all compounded to order.</p>
+      </div>
+      <button class="p-cta">Explore Weight Loss →</button>
+    </div>
+    <div class="panel-right">
+      <div class="right-toggle">
+        <button class="toggle-btn active" onclick="showTab(this,'wl-p','wl-s')">Products</button>
+        <button class="toggle-btn" onclick="showTab(this,'wl-s','wl-p')">Stacks</button>
+      </div>
+      <div class="products-view" id="wl-p">
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Tirzepatide + Glycine</div><div class="product-desc">The strongest average results of any GLP-1.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Semaglutide + Glycine</div><div class="product-desc">The original GLP-1, still our most prescribed.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Tirzepatide / Semaglutide Microdose</div><div class="product-desc">A gentler start with fewer side effects.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">NAD+</div><div class="product-desc">Our most requested energy-support add-on.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Metformin</div><div class="product-desc">A metabolic adjunct often paired with a GLP-1.</div></div><span class="product-arr">→</span></div>
+        <div class="view-all">View all products →</div>
+      </div>
+      <div class="stacks-view" id="wl-s">
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Most Popular</span><span class="stack-arr">→</span></div><div class="stack-name">Weight Loss Kickstart</div><div class="stack-desc">GLP-1 + MICC/B12 — Appetite control, energy included.</div></div>
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Body Comp</span><span class="stack-arr">→</span></div><div class="stack-name">Body Composition</div><div class="stack-desc">GLP-1 + LIPO-B — Fat loss with a lipotropic boost.</div></div>
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Metabolic</span><span class="stack-arr">→</span></div><div class="stack-name">Metabolic Reset</div><div class="stack-desc">Metformin + LDN — Insulin support, no GLP-1 needed.</div></div>
+        <div class="view-all">View all stacks →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HORMONES -->
+  <div class="panel p1">
+    <div class="panel-left">
+      <div>
+        <div class="p-cat">Category 02</div>
+        <div class="p-name"><em>Hormones</em></div>
+        <div class="p-stat"><span class="p-stat-n">50+</span><span class="p-stat-l">hormone protocols for men and women</span></div>
+        <p class="p-desc">TRT for men, HRT for women. Precision-dosed protocols tracked and adjusted continuously — not just at your annual physical. Lab-confirmed, provider-reviewed, compounded to your exact biology.</p>
+      </div>
+      <button class="p-cta">Explore Hormones →</button>
+    </div>
+    <div class="panel-right">
+      <div class="right-toggle">
+        <button class="toggle-btn active" onclick="showTab(this,'hr-men','hr-women')">Men — TRT</button>
+        <button class="toggle-btn" onclick="showTab(this,'hr-women','hr-men')">Women — HRT</button>
+      </div>
+      <div class="hr-note"><span class="hr-note-check">✓</span>Every tier includes labs + a provider visit</div>
+
+      <div class="tiers-view" id="hr-men">
+        <div class="tier-card">
+          <div class="tier-top"><span class="tier-name">Foundation</span></div>
+          <div class="tier-includes">Testosterone therapy</div>
+          <div class="tier-forms">Injection or cream</div>
+        </div>
+        <div class="tier-card">
+          <div class="tier-top"><span class="tier-name">Optimized</span></div>
+          <div class="tier-includes">Testosterone + estrogen management</div>
+          <div class="tier-forms">Injection / cream + oral</div>
+        </div>
+      </div>
+
+      <div class="tiers-view" id="hr-women">
+        <div class="tier-card">
+          <div class="tier-top"><span class="tier-name">Foundation</span></div>
+          <div class="tier-includes">Estrogen + progesterone</div>
+          <div class="tier-forms">Cream or oral</div>
+        </div>
+        <div class="tier-card">
+          <div class="tier-top"><span class="tier-name">Optimized</span></div>
+          <div class="tier-includes">Estrogen + progesterone + one add-on (vaginal estrogen, low-dose testosterone, or DHEA)</div>
+          <div class="tier-forms">Cream or oral</div>
+        </div>
+        <div class="tier-card">
+          <div class="tier-top"><span class="tier-name">Comprehensive</span></div>
+          <div class="tier-includes">Estrogen + progesterone + full support (vaginal estrogen + testosterone + DHEA)</div>
+          <div class="tier-forms">Cream or oral</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PEPTIDES -->
+  <div class="panel p2">
+    <div class="panel-left">
+      <div>
+        <div class="p-cat">Category 03</div>
+        <div class="p-name"><em>Peptides</em></div>
+        <div class="p-stat"><span class="p-stat-n">20+</span><span class="p-stat-l">clinician-prescribed peptide protocols</span></div>
+        <p class="p-desc">Recovery, longevity, cognitive performance, and body composition — the frontier of personalized medicine. From BPC-157 and NAD+ to CJC/Ipamorelin and Semax, stacks built around your specific goals.</p>
+      </div>
+      <button class="p-cta">Explore Peptides →</button>
+    </div>
+    <div class="panel-right">
+      <div class="right-toggle">
+        <button class="toggle-btn active" onclick="showTab(this,'pe-p','pe-s')">Products</button>
+        <button class="toggle-btn" onclick="showTab(this,'pe-s','pe-p')">Stacks</button>
+      </div>
+      <div class="products-view" id="pe-p">
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">BPC-157</div><div class="product-desc">The most recognized peptide for tissue repair.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">CJC-1295 + Ipamorelin</div><div class="product-desc">The top GH duo for lean muscle and recovery.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">TB-500</div><div class="product-desc">Often paired with BPC-157 for faster recovery.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">NAD+</div><div class="product-desc">Cellular energy support in nearly every stack.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Semax</div><div class="product-desc">Sharper focus and memory, without the jitters.</div></div><span class="product-arr">→</span></div>
+        <div class="view-all">View all products →</div>
+      </div>
+      <div class="stacks-view" id="pe-s">
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Recovery</span><span class="stack-arr">→</span></div><div class="stack-name">Restore Protocol</div><div class="stack-desc">BPC-157 + TB-500 + NAD+ — Repair plus energy.</div></div>
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Performance</span><span class="stack-arr">→</span></div><div class="stack-name">Peak Performance Protocol</div><div class="stack-desc">CJC-1295 + Ipamorelin + NAD+ — Muscle and energy.</div></div>
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Cognitive</span><span class="stack-arr">→</span></div><div class="stack-name">Cognitive Performance Protocol</div><div class="stack-desc">Semax + NAD+ — Focus, clarity, and energy.</div></div>
+        <div class="view-all">View all stacks →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AESTHETICS -->
+  <div class="panel p3">
+    <div class="panel-left">
+      <div>
+        <div class="p-cat">Category 04</div>
+        <div class="p-name"><em>Aesthetics</em></div>
+        <div class="p-stat"><span class="p-stat-n">+34%</span><span class="p-stat-l">avg. hair density increase at 6 months</span></div>
+        <p class="p-desc">Hair restoration, prescription skincare, and peptide-enhanced aesthetics — all prescription strength. Tretinoin, GHK-Cu, finasteride, and curated protocols that go far beyond what Hims and Ro offer.</p>
+      </div>
+      <button class="p-cta">Explore Aesthetics →</button>
+    </div>
+    <div class="panel-right">
+      <div class="right-toggle">
+        <button class="toggle-btn active" onclick="showTab(this,'ae-p','ae-s')">Products</button>
+        <button class="toggle-btn" onclick="showTab(this,'ae-s','ae-p')">Stacks</button>
+      </div>
+      <div class="products-view" id="ae-p">
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Tretinoin Cream</div><div class="product-desc">The gold-standard retinoid for skin renewal.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Topical Minoxidil + Finasteride</div><div class="product-desc">Regrowth and prevention in one daily script.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Finasteride</div><div class="product-desc">Stops hair loss at the root, one daily pill.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">GHK-Cu Cream</div><div class="product-desc">The peptide skincare dermatologists recommend.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Spironolactone</div><div class="product-desc">A women's hair and hormonal-acne favorite.</div></div><span class="product-arr">→</span></div>
+        <div class="view-all">View all products →</div>
+      </div>
+      <div class="stacks-view" id="ae-s">
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Women's Skin</span><span class="stack-arr">→</span></div><div class="stack-name">The Glow Protocol</div><div class="stack-desc">Tretinoin + GHK-Cu + Estriol — Triple-action anti-aging.</div></div>
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Men's Hair</span><span class="stack-arr">→</span></div><div class="stack-name">Men's Hair Stack</div><div class="stack-desc">Finasteride + Minoxidil + GHK-Cu — Our top hair combo.</div></div>
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Women's Hair</span><span class="stack-arr">→</span></div><div class="stack-name">Women's Hair Stack</div><div class="stack-desc">Minoxidil + Spironolactone + GHK-Cu — Hair regrowth support.</div></div>
+        <div class="view-all">View all stacks →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEXUAL WELLNESS -->
+  <div class="panel p4">
+    <div class="panel-left">
+      <div>
+        <div class="p-cat">Category 05</div>
+        <div class="p-name"><em>Sexual Wellness</em></div>
+        <div class="p-stat"><span class="p-stat-n">10+</span><span class="p-stat-l">evidence-based protocols for men and women</span></div>
+        <p class="p-desc">Intimate health treated with the same precision and discretion as everything else we do. From daily ED support to desire and arousal protocols — personalized dosing, licensed providers, discreet delivery.</p>
+      </div>
+      <button class="p-cta">Explore Sexual Wellness →</button>
+    </div>
+    <div class="panel-right">
+      <div class="right-toggle">
+        <button class="toggle-btn active" onclick="showTab(this,'sw-p','sw-s')">Products</button>
+        <button class="toggle-btn" onclick="showTab(this,'sw-s','sw-p')">Stacks</button>
+      </div>
+      <div class="products-view" id="sw-p">
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Tadalafil</div><div class="product-desc">One dose, effects that last up to 36 hours.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Sildenafil</div><div class="product-desc">The fastest-acting option for on-demand use.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">PT-141</div><div class="product-desc">Boosts desire and arousal for men and women.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Flibanserin / Addyi</div><div class="product-desc">A daily option built for low female libido.</div></div><span class="product-arr">→</span></div>
+        <div class="product-row"><div class="product-dot"></div><div class="product-info"><div class="product-name">Tadalafil + Oxytocin + PT-141 Troche</div><div class="product-desc">Function, desire, and connection in one dose.</div></div><span class="product-arr">→</span></div>
+        <div class="view-all">View all products →</div>
+      </div>
+      <div class="stacks-view" id="sw-s">
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Men's Protocol</span><span class="stack-arr">→</span></div><div class="stack-name">Performance Protocol</div><div class="stack-desc">Tadalafil + PT-141 — Function plus desire support.</div></div>
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Elite</span><span class="stack-arr">→</span></div><div class="stack-name">Elite Performance Protocol</div><div class="stack-desc">Tadalafil + Oxytocin + PT-141 — All three, together.</div></div>
+        <div class="stack-card"><div class="stack-top"><span class="stack-badge">Women's Protocol</span><span class="stack-arr">→</span></div><div class="stack-name">Desire Protocol</div><div class="stack-desc">Flibanserin + PT-141 — Daily plus on-demand desire.</div></div>
+        <div class="view-all">View all stacks →</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+function showTab(btn, showId, hideId) {
+  // Toggle active state on buttons
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  // Show target, hide other
+  var show = document.getElementById(showId);
+  var hide = document.getElementById(hideId);
+  show.style.display = 'flex';
+  hide.style.display = 'none';
+}
+// Init — only the first view of each toggle group visible on load
+document.querySelectorAll('.stacks-view').forEach(function(el){ el.style.display = 'none'; });
+document.querySelectorAll('.products-view').forEach(function(el){ el.style.display = 'flex'; });
+document.getElementById('hr-men').style.display = 'flex';
+document.getElementById('hr-women').style.display = 'none';
+</script>

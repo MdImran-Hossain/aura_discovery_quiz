@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aura — Navigation v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   AURA MEDS — NAVIGATION v5
+   Solid white nav. Full mega menu dropdowns.
+   Webflow-ready.
+
+   DEVELOPER NOTES:
+   - Drop this <nav> block into every page as-is
+   - Update all href values to your Webflow page slugs
+   - data-category on <nav> shifts the Get Started pill gradient:
+     data-category="weight-loss|peptides|hormones|sexual-health|aesthetics"
+   ============================================================ */
+
+:root {
+  --midnight:    #0e1a2e;
+  --subtext:     #5068a0;
+  --border:      #e4ecf8;
+  --surface:     #f5f8ff;
+  --nav-h:       64px;
+  --nav-pad:     56px;
+
+  --grad-brand:         linear-gradient(135deg, #1858c0, #3090c8, #38c0a8);
+  --grad-weight-loss:   linear-gradient(135deg, #1858c0, #3090c8, #38c0a8);
+  --grad-peptides:      linear-gradient(135deg, #3d1878, #7030c0, #a89bc2);
+  --grad-hormones:      linear-gradient(135deg, #2a4a7f, #4a6fa8, #6b8cae);
+  --grad-sexual-health: linear-gradient(135deg, #6a1058, #982878, #c4889a);
+  --grad-aesthetics:    linear-gradient(135deg, #a01848, #c03870, #d4876e);
+
+  --c-wl:   #1858c0;
+  --c-pep:  #7030c0;
+  --c-hrt:  #2a4a7f;
+  --c-sx:   #982878;
+  --c-aes:  #a01848;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── NAV SHELL ─────────────────────────────────────────────── */
+.am-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--nav-pad);
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 var(--border), 0 4px 24px rgba(14,26,46,0.06);
+}
+
+
+ */
+
+/* ── LOGO ───────────────────────────────────────────────────── */
+.am-logo {
+  text-decoration: none;
+  border: none;
+  outline: none;
+  flex-shrink: 0;
+  margin-right: 48px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  transition: opacity 0.2s;
+}
+.am-logo:hover { opacity: 0.75; text-decoration: none; }
+.am-logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  display: inline-block;
+  background: linear-gradient(135deg, #1858c0, #3090c8, #38c0a8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  line-height: 1;
+  transform: translateY(-3px); /* optical vertical centering with nav links */
+}
+
+/* On transparent nav over dark hero — keep the gradient, it reads perfectly */
+
+
+
+/* ── CENTER LINKS ───────────────────────────────────────────── */
+.am-links {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  height: var(--nav-h);
+}
+.am-item { position: relative; display: flex; align-items: center; }
+
+.am-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--nav-h);
+  padding: 0 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--subtext);
+  text-decoration: none;
+  border: none;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+  transition: color 0.18s ease;
+}
+.am-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 18px; right: 18px;
+  height: 2px;
+  border-radius: 2px;
+  opacity: 0;
+  transform: scaleX(0.5);
+  transform-origin: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.am-item[data-cat="weight-loss"]   .am-link::after { background: var(--grad-weight-loss); }
+.am-item[data-cat="peptides"]      .am-link::after { background: var(--grad-peptides); }
+.am-item[data-cat="hormones"]      .am-link::after { background: var(--grad-hormones); }
+.am-item[data-cat="sexual-health"] .am-link::after { background: var(--grad-sexual-health); }
+.am-item[data-cat="aesthetics"]    .am-link::after { background: var(--grad-aesthetics); }
+.am-item[data-cat="plans"]         .am-link::after { background: var(--grad-brand); }
+
+.am-item:hover .am-link,
+.am-item.is-open .am-link         { color: var(--midnight); }
+.am-item:hover .am-link::after,
+.am-item.is-open .am-link::after  { opacity: 1; transform: scaleX(1); }
+
+
+
+
+
+
+.am-caret {
+  width: 9px; height: 6px; flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+.am-item.is-open .am-caret { transform: rotate(180deg); }
+
+/* ── RIGHT SIDE ─────────────────────────────────────────────── */
+.am-aux { display: flex; align-items: center; gap: 24px; margin-left: auto; flex-shrink: 0; }
+
+.am-quiz-link {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--subtext); text-decoration: none;
+  cursor: pointer; background: none; border: none;
+  transition: color 0.18s ease; white-space: nowrap;
+}
+.am-quiz-link:hover { color: var(--midnight); }
+
+
+
+
+.am-cta {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: #fff;
+  background: var(--cta-grad, var(--grad-brand));
+  border: none; border-radius: 100px;
+  padding: 11px 24px; cursor: pointer;
+  white-space: nowrap; text-decoration: none;
+  display: inline-flex; align-items: center;
+  transition: opacity 0.18s ease, transform 0.16s ease;
+}
+.am-cta:hover { opacity: 0.82; transform: translateY(-1px); }
+.am-cta:active { transform: translateY(0); }
+
+.am-nav[data-category="weight-loss"]   { --cta-grad: var(--grad-weight-loss); }
+.am-nav[data-category="peptides"]      { --cta-grad: var(--grad-peptides); }
+.am-nav[data-category="hormones"]      { --cta-grad: var(--grad-hormones); }
+.am-nav[data-category="sexual-health"] { --cta-grad: var(--grad-sexual-health); }
+.am-nav[data-category="aesthetics"]    { --cta-grad: var(--grad-aesthetics); }
+
+/* ── MEGA MENU PANEL ────────────────────────────────────────── */
+.am-mega {
+  position: fixed;
+  top: var(--nav-h);
+  left: 0; right: 0;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 24px 64px rgba(14,26,46,0.09), 0 4px 16px rgba(14,26,46,0.04);
+  padding: 36px var(--nav-pad) 28px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity 0.22s cubic-bezier(.4,0,.2,1), transform 0.22s cubic-bezier(.4,0,.2,1);
+  z-index: 999;
+}
+.am-mega::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 0; right: 0;
+  height: 3px;
+  background: var(--mega-accent, var(--grad-brand));
+}
+.am-item[data-cat="weight-loss"]   .am-mega { --mega-accent: var(--grad-weight-loss); }
+.am-item[data-cat="peptides"]      .am-mega { --mega-accent: var(--grad-peptides); }
+.am-item[data-cat="hormones"]      .am-mega { --mega-accent: var(--grad-hormones); }
+.am-item[data-cat="sexual-health"] .am-mega { --mega-accent: var(--grad-sexual-health); }
+.am-item[data-cat="aesthetics"]    .am-mega { --mega-accent: var(--grad-aesthetics); }
+
+.am-item.is-open .am-mega {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* ── MEGA INNER — always 4 cols + stacks col ────────────────── */
+/* All panels use: 3 product cols (equal) + 1 divider line + 1 stacks col */
+.am-mega-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1px 260px;
+  gap: 0 40px;
+  align-items: start;
+}
+
+.am-col-divider {
+  width: 1px;
+  background: var(--border);
+  align-self: stretch;
+  margin: 0 -20px; /* compensate for gap */
+}
+
+/* ── COLUMN LABELS ──────────────────────────────────────────── */
+.am-col-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--col-accent, var(--subtext));
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.am-item[data-cat="weight-loss"]   .am-mega { --col-accent: var(--c-wl); }
+.am-item[data-cat="peptides"]      .am-mega { --col-accent: var(--c-pep); }
+.am-item[data-cat="hormones"]      .am-mega { --col-accent: var(--c-hrt); }
+.am-item[data-cat="sexual-health"] .am-mega { --col-accent: var(--c-sx); }
+.am-item[data-cat="aesthetics"]    .am-mega { --col-accent: var(--c-aes); }
+
+/* neutral label (grey) for non-accent cols */
+.am-col-label.neutral { color: var(--subtext); }
+
+/* ── PRODUCT ROWS ───────────────────────────────────────────── */
+.am-prod-list { display: flex; flex-direction: column; }
+
+.am-prod-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.14s ease, padding-left 0.14s ease;
+  cursor: pointer;
+}
+.am-prod-item:hover { background: var(--surface); padding-left: 12px; }
+
+.am-prod-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.am-prod-name {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 400;
+  color: var(--midnight);
+  line-height: 1.3;
+  transition: color 0.14s ease;
+}
+.am-prod-item:hover .am-prod-name { color: var(--col-accent, #1858c0); }
+.am-prod-sub {
+  font-size: 11px; color: #9aabcc;
+  line-height: 1.3; margin-top: 1px;
+}
+
+.am-view-all {
+  display: inline-block;
+  margin-top: 8px; padding: 4px 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--col-accent, #1858c0);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+.am-view-all:hover { opacity: 0.6; }
+
+/* lifestyle tag */
+.am-prod-tag {
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: #38c0a8;
+  background: #e8f9f6;
+  border: 1px solid #c0ede6;
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ── STACKS COLUMN ──────────────────────────────────────────── */
+.am-stacks-col {}
+.am-stacks-list { display: flex; flex-direction: column; gap: 7px; }
+
+.am-stack-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.am-stack-item:hover { background: #edf2fc; border-color: #c0d0ec; }
+
+.am-stack-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.am-stack-name {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 500;
+  color: var(--midnight); line-height: 1.3;
+}
+.am-stack-sub {
+  font-size: 10.5px; color: #9aabcc;
+  line-height: 1.4; margin-top: 2px;
+}
+
+/* ── MEGA FOOTER ────────────────────────────────────────────── */
+.am-mega-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.am-mega-quiz {
+  display: flex; align-items: center; gap: 12px;
+}
+.am-mega-quiz-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px; font-style: italic;
+  color: var(--subtext);
+}
+.am-mega-quiz-cta {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--col-accent, #1858c0);
+  text-decoration: none; cursor: pointer;
+  transition: opacity 0.16s;
+}
+.am-mega-quiz-cta:hover { opacity: 0.65; }
+
+.am-mega-ctas { display: flex; align-items: center; gap: 8px; }
+
+.am-mega-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 9px 20px; border-radius: 100px;
+  text-decoration: none; cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  display: inline-flex; align-items: center;
+}
+.am-mega-btn.ghost {
+  color: var(--subtext);
+  background: none;
+  border: 1px solid var(--border);
+}
+.am-mega-btn.ghost:hover { color: var(--midnight); border-color: #b8cce8; background: var(--surface); }
+.am-mega-btn.solid {
+  color: #fff;
+  background: var(--mega-accent, var(--grad-brand));
+  border: 1px solid transparent;
+}
+.am-mega-btn.solid:hover { opacity: 0.82; transform: translateY(-1px); }
+
+/* ── HERO SYSTEM ────────────────────────────────────────────── */
+/*
+  DEVELOPER: use these hero classes on each page.
+  Always pair with nav--transparent on the <nav>.
+  Plans page uses hero--weight-loss (same brand gradient).
+
+  <nav class="am-nav nav--transparent" data-category="weight-loss">
+  <div class="page-hero hero--weight-loss"> ... </div>
+
+  Available classes:
+    hero--default        Homepage
+    hero--weight-loss    Weight Loss + Plans
+    hero--peptides       Peptides
+    hero--hormones       Hormones
+    hero--sexual-health  Sexual Health
+    hero--aesthetics     Aesthetics
+*/
+
+/* ── DEMO SCAFFOLDING ───────────────────────────────────────── */
+body { font-family: 'DM Sans', sans-serif; background: #f5f8ff; min-height: 100vh; }
+.demo-hero {
+  height: 100vh; background: var(--midnight);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+
+/* Default / Homepage — blue–teal */
+.demo-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 35% 40%, rgba(24,88,192,0.38), transparent),
+    radial-gradient(ellipse 50% 40% at 78% 72%, rgba(56,192,168,0.22), transparent);
+}
+
+/* Weight Loss + Plans — blue–teal (same as brand) */
+.hero--weight-loss::before {
+  background:
+    radial-gradient(ellipse 70% 55% at 35% 40%, rgba(24,88,192,0.42), transparent),
+    radial-gradient(ellipse 50% 40% at 78% 72%, rgba(56,192,168,0.26), transparent);
+}
+
+/* Peptides — deep purple */
+.hero--peptides::before {
+  background:
+    radial-gradient(ellipse 70% 55% at 35% 40%, rgba(61,24,120,0.52), transparent),
+    radial-gradient(ellipse 50% 40% at 78% 72%, rgba(168,155,194,0.28), transparent);
+}
+
+/* Hormones — slate blue */
+.hero--hormones::before {
+  background:
+    radial-gradient(ellipse 70% 55% at 35% 40%, rgba(42,74,127,0.48), transparent),
+    radial-gradient(ellipse 50% 40% at 78% 72%, rgba(107,140,174,0.28), transparent);
+}
+
+/* Sexual Health — deep mauve */
+.hero--sexual-health::before {
+  background:
+    radial-gradient(ellipse 70% 55% at 35% 40%, rgba(106,16,88,0.5), transparent),
+    radial-gradient(ellipse 50% 40% at 78% 72%, rgba(196,136,154,0.28), transparent);
+}
+
+/* Aesthetics — rose–coral */
+.hero--aesthetics::before {
+  background:
+    radial-gradient(ellipse 70% 55% at 35% 40%, rgba(160,24,72,0.48), transparent),
+    radial-gradient(ellipse 50% 40% at 78% 72%, rgba(212,135,110,0.28), transparent);
+}
+.demo-wordmark {
+  font-family: 'Playfair Display', serif; font-size: 80px; font-weight: 500;
+  background: var(--grad-brand); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+  position: relative; letter-spacing: -0.02em; margin-bottom: 12px;
+}
+.demo-tagline {
+  font-family: 'Playfair Display', serif; font-size: 22px;
+  font-style: italic; color: rgba(255,255,255,0.45); position: relative;
+}
+.demo-scroll-hint {
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+}
+.demo-body { max-width: 700px; margin: 80px auto; padding: 0 48px; }
+.demo-note {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 14px; padding: 24px 28px;
+  font-size: 12.5px; color: #7080a0; line-height: 1.8;
+}
+.demo-note strong { color: var(--midnight); }
+.demo-note code {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1px 6px; font-size: 11px;
+}
+</style>
+</head>
+<body>
+
+<nav class="am-nav" id="am-nav">
+
+  <a href="/" class="am-logo"><span class="am-logo-text">aura</span></a>
+
+  <div class="am-links">
+
+    <!-- ══════════════════════════════════════════
+         WEIGHT LOSS
+         3 cols: GLP-1 Injectables / Oral + Support / Lifestyle
+    ══════════════════════════════════════════ -->
+    <div class="am-item" data-cat="weight-loss">
+      <button class="am-link">
+        Weight Loss
+        <svg class="am-caret" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="am-mega">
+        <div class="am-mega-body">
+
+          <!-- col 1 -->
+          <div>
+            <div class="am-col-label">GLP-1 Therapies</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/weight-loss"><div class="am-prod-dot" style="background:#1858c0"></div><div><div class="am-prod-name">Tirzepatide + Glycine</div><div class="am-prod-sub">Weekly injection</div></div></a>
+              <a class="am-prod-item" href="/weight-loss"><div class="am-prod-dot" style="background:#1858c0"></div><div><div class="am-prod-name">Semaglutide + Glycine</div><div class="am-prod-sub">Weekly injection</div></div></a>
+              <a class="am-prod-item" href="/weight-loss"><div class="am-prod-dot" style="background:#3090c8"></div><div><div class="am-prod-name">Microdose GLP-1</div><div class="am-prod-sub">Tirzepatide or Semaglutide</div></div></a>
+              <a class="am-prod-item" href="/weight-loss"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Sublingual GLP-1</div><div class="am-prod-sub">Needle-free · Tirz or Sema</div></div></a>
+            </div>
+            <a class="am-view-all" href="/weight-loss">View all →</a>
+          </div>
+
+          <!-- col 2 -->
+          <div>
+            <div class="am-col-label">Support &amp; Boosters</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/weight-loss"><div class="am-prod-dot" style="background:#1858c0"></div><div><div class="am-prod-name">Metformin</div><div class="am-prod-sub">Insulin sensitivity</div></div></a>
+              <a class="am-prod-item" href="/weight-loss"><div class="am-prod-dot" style="background:#3090c8"></div><div><div class="am-prod-name">Low Dose Naltrexone</div><div class="am-prod-sub">Cravings + inflammation</div></div></a>
+              <a class="am-prod-item" href="/weight-loss"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">NAD+</div><div class="am-prod-sub">Injection or nasal spray</div></div></a>
+              <a class="am-prod-item" href="/weight-loss"><div class="am-prod-dot" style="background:#60d0e8"></div><div><div class="am-prod-name">MICC / B12</div><div class="am-prod-sub">Energy + metabolism</div></div></a>
+            </div>
+            <a class="am-view-all" href="/weight-loss">View all →</a>
+          </div>
+
+          <!-- col 3: lifestyle pairings -->
+          <div>
+            <div class="am-col-label neutral">Lifestyle Pairings</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/lifestyle"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Registered Dietician</div><div class="am-prod-sub">Meal planning + accountability</div></div><span class="am-prod-tag">Lifestyle</span></a>
+              <a class="am-prod-item" href="/lifestyle"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Personal Trainer</div><div class="am-prod-sub">Body recomp + exercise</div></div><span class="am-prod-tag">Lifestyle</span></a>
+              <a class="am-prod-item" href="/lifestyle"><div class="am-prod-dot" style="background:#3090c8"></div><div><div class="am-prod-name">Trainer + Dietician Bundle</div><div class="am-prod-sub">Full accountability system</div></div><span class="am-prod-tag">Lifestyle</span></a>
+            </div>
+          </div>
+
+          <div class="am-col-divider"></div>
+
+          <!-- stacks col -->
+          <div class="am-stacks-col">
+            <div class="am-col-label" style="color:var(--c-wl)">Curated Stacks</div>
+            <div class="am-stacks-list">
+              <a class="am-stack-item" href="/weight-loss">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#dceeff,#c8f0e8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#1858c0" stroke-width="1.4"/><path d="M7 4.5v2.5l1.5 1" stroke="#38c0a8" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+                <div><div class="am-stack-name">Weight Loss Kickstart</div><div class="am-stack-sub">GLP-1 + MICC / B12</div></div>
+              </a>
+              <a class="am-stack-item" href="/weight-loss">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#dceeff,#c8f0e8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 11L7 3l4 8" stroke="#1858c0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 8.5h5" stroke="#3090c8" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+                <div><div class="am-stack-name">Body Composition</div><div class="am-stack-sub">GLP-1 + LIPO-B</div></div>
+              </a>
+              <a class="am-stack-item" href="/weight-loss">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#dceeff,#c8f0e8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="2" stroke="#38c0a8" stroke-width="1.4"/><path d="M5.5 7h3" stroke="#3090c8" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+                <div><div class="am-stack-name">Metabolic Reset</div><div class="am-stack-sub">Metformin + Low Dose Naltrexone</div></div>
+              </a>
+              </div>
+            <a class="am-view-all" href="/weight-loss">View all stacks →</a>
+          </div>
+
+        </div>
+        <div class="am-mega-footer">
+          <div class="am-mega-quiz">
+            <span class="am-mega-quiz-text">Not sure where to start?</span>
+            <a class="am-mega-quiz-cta" href="/discover">Take the Discovery Quiz →</a>
+          </div>
+          <div class="am-mega-ctas">
+            <a class="am-mega-btn ghost" href="/weight-loss">Explore Stacks</a>
+            <a class="am-mega-btn solid" href="/weight-loss">Explore Products</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         PEPTIDES
+         3 cols: Longevity + Cognitive / Strength + Recovery / Lifestyle
+    ══════════════════════════════════════════ -->
+    <div class="am-item" data-cat="peptides">
+      <button class="am-link">
+        Peptides
+        <svg class="am-caret" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="am-mega">
+        <div class="am-mega-body">
+
+          <!-- col 1: recovery + longevity -->
+          <div>
+            <div class="am-col-label">Recovery &amp; Repair</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#3d1878"></div><div><div class="am-prod-name">BPC-157</div><div class="am-prod-sub">Tissue + gut repair</div></div></a>
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#3d1878"></div><div><div class="am-prod-name">TB-500</div><div class="am-prod-sub">Muscle regeneration</div></div></a>
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#7030c0"></div><div><div class="am-prod-name">BPC-157 + TB-500</div><div class="am-prod-sub">Pre-blended injection</div></div></a>
+            </div>
+            <div style="height:14px"></div>
+            <div class="am-col-label">Longevity &amp; Cellular</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#3d1878"></div><div><div class="am-prod-name">NAD+</div><div class="am-prod-sub">Cellular energy + DNA repair</div></div></a>
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#7030c0"></div><div><div class="am-prod-name">GHK-Cu</div><div class="am-prod-sub">Collagen + tissue repair</div></div></a>
+            </div>
+            <a class="am-view-all" href="/peptides">View all →</a>
+          </div>
+
+          <!-- col 2: growth + cognitive -->
+          <div>
+            <div class="am-col-label">Growth &amp; Performance</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#3d1878"></div><div><div class="am-prod-name">CJC-1295 / Ipamorelin</div><div class="am-prod-sub">GH release + body recomp</div></div></a>
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#7030c0"></div><div><div class="am-prod-name">Sermorelin</div><div class="am-prod-sub">Natural GH stimulation</div></div></a>
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#7030c0"></div><div><div class="am-prod-name">Tesamorelin</div><div class="am-prod-sub">Visceral fat reduction</div></div></a>
+            </div>
+            <div style="height:14px"></div>
+            <div class="am-col-label">Cognitive &amp; Sleep</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#7030c0"></div><div><div class="am-prod-name">Semax</div><div class="am-prod-sub">Focus + neuroprotection</div></div></a>
+              <a class="am-prod-item" href="/peptides"><div class="am-prod-dot" style="background:#c8b8e0"></div><div><div class="am-prod-name">DSIP</div><div class="am-prod-sub">Deep sleep optimization</div></div></a>
+            </div>
+            <a class="am-view-all" href="/peptides">View all →</a>
+          </div>
+
+          <!-- col 3: lifestyle pairings -->
+          <div>
+            <div class="am-col-label neutral">Lifestyle Pairings</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/lifestyle"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Personal Trainer</div><div class="am-prod-sub">Pairs well with recovery peptides</div></div><span class="am-prod-tag">Lifestyle</span></a>
+              <a class="am-prod-item" href="/lifestyle"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Registered Dietician</div><div class="am-prod-sub">Pairs well with longevity protocols</div></div><span class="am-prod-tag">Lifestyle</span></a>
+            </div>
+          </div>
+
+          <div class="am-col-divider"></div>
+
+          <!-- stacks col -->
+          <div class="am-stacks-col">
+            <div class="am-col-label" style="color:var(--c-pep)">Curated Protocols</div>
+            <div class="am-stacks-list">
+              <a class="am-stack-item" href="/peptides">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#ede0ff,#d8c8f4)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 10l2-6 2 6" stroke="#7030c0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 8h5" stroke="#a89bc2" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+                <div><div class="am-stack-name">Restore Protocol</div><div class="am-stack-sub">BPC-157 + TB-500 + NAD+</div></div>
+              </a>
+              <a class="am-stack-item" href="/peptides">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#ede0ff,#d8c8f4)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h2l1.5-3L8 10l1.5-3H12" stroke="#7030c0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="am-stack-name">Peak Performance Protocol</div><div class="am-stack-sub">CJC-1295 / Ipamorelin + NAD+</div></div>
+              </a>
+              <a class="am-stack-item" href="/peptides">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#ede0ff,#d8c8f4)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#3d1878" stroke-width="1.4"/><circle cx="7" cy="7" r="1.5" fill="#7030c0"/></svg></div>
+                <div><div class="am-stack-name">Longevity Protocol</div><div class="am-stack-sub">NAD+ + GHK-Cu + Epithalon</div></div>
+              </a>
+              </div>
+            <a class="am-view-all" href="/peptides">View all protocols →</a>
+          </div>
+
+        </div>
+        <div class="am-mega-footer">
+          <div class="am-mega-quiz">
+            <span class="am-mega-quiz-text">Not sure where to start?</span>
+            <a class="am-mega-quiz-cta" href="/discover">Take the Discovery Quiz →</a>
+          </div>
+          <div class="am-mega-ctas">
+            <a class="am-mega-btn ghost" href="/peptides">Explore Stacks</a>
+            <a class="am-mega-btn solid" href="/peptides">Explore Products</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         HORMONES
+         3 cols: Men's TRT / Women's HRT / Lifestyle
+    ══════════════════════════════════════════ -->
+    <div class="am-item" data-cat="hormones">
+      <button class="am-link">
+        Hormones
+        <svg class="am-caret" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="am-mega">
+        <div class="am-mega-body" style="grid-template-columns:1fr 1fr 1fr">
+
+          <!-- col 1: men's tiers -->
+          <div>
+            <div class="am-col-label">Men — TRT</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/hormones"><div class="am-prod-dot" style="background:#2a4a7f"></div><div><div class="am-prod-name">Foundation</div><div class="am-prod-sub">Testosterone therapy · Injection or cream</div></div></a>
+              <a class="am-prod-item" href="/hormones"><div class="am-prod-dot" style="background:#4a6fa8"></div><div><div class="am-prod-name">Optimized</div><div class="am-prod-sub">Testosterone + estrogen management · Injection / cream + oral</div></div></a>
+            </div>
+          </div>
+
+          <!-- col 2: women's tiers -->
+          <div>
+            <div class="am-col-label">Women — HRT</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/hormones"><div class="am-prod-dot" style="background:#2a4a7f"></div><div><div class="am-prod-name">Foundation</div><div class="am-prod-sub">Estrogen + progesterone · Cream or oral</div></div></a>
+              <a class="am-prod-item" href="/hormones"><div class="am-prod-dot" style="background:#4a6fa8"></div><div><div class="am-prod-name">Optimized</div><div class="am-prod-sub">+ one add-on: vaginal estrogen, low-dose testosterone, or DHEA</div></div></a>
+              <a class="am-prod-item" href="/hormones"><div class="am-prod-dot" style="background:#6b8cae"></div><div><div class="am-prod-name">Comprehensive</div><div class="am-prod-sub">+ full support: vaginal estrogen + testosterone + DHEA</div></div></a>
+            </div>
+          </div>
+
+          <!-- col 3: lifestyle pairings -->
+          <div>
+            <div class="am-col-label neutral">Lifestyle Pairings</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/lifestyle"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Personal Trainer</div><div class="am-prod-sub">Pairs well with TRT protocols</div></div><span class="am-prod-tag">Lifestyle</span></a>
+              <a class="am-prod-item" href="/lifestyle"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Registered Dietician</div><div class="am-prod-sub">Nutrition + hormone support</div></div><span class="am-prod-tag">Lifestyle</span></a>
+              <a class="am-prod-item" href="/lifestyle"><div class="am-prod-dot" style="background:#3090c8"></div><div><div class="am-prod-name">Trainer + Dietician Bundle</div><div class="am-prod-sub">Full optimization system</div></div><span class="am-prod-tag">Lifestyle</span></a>
+            </div>
+          </div>
+
+        </div>
+        <div class="am-mega-footer">
+          <div class="am-mega-quiz">
+            <span class="am-mega-quiz-text">Every tier includes labs + a provider visit.</span>
+            <a class="am-mega-quiz-cta" href="/discover">Take the Discovery Quiz →</a>
+          </div>
+          <div class="am-mega-ctas">
+            <a class="am-mega-btn solid" href="/hormones">Explore Tiers</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SEXUAL HEALTH
+         3 cols: Men's / Women's / Desire Peptides
+    ══════════════════════════════════════════ -->
+    <div class="am-item" data-cat="sexual-health">
+      <button class="am-link">
+        Sexual Health
+        <svg class="am-caret" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="am-mega">
+        <div class="am-mega-body">
+
+          <!-- col 1 -->
+          <div>
+            <div class="am-col-label">Performance</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/sexual-health"><div class="am-prod-dot" style="background:#6a1058"></div><div><div class="am-prod-name">Tadalafil</div><div class="am-prod-sub">Daily or as-needed</div></div></a>
+              <a class="am-prod-item" href="/sexual-health"><div class="am-prod-dot" style="background:#6a1058"></div><div><div class="am-prod-name">Sildenafil</div><div class="am-prod-sub">Proven ED treatment</div></div></a>
+              <a class="am-prod-item" href="/sexual-health"><div class="am-prod-dot" style="background:#c4889a"></div><div><div class="am-prod-name">Tri-Mix</div><div class="am-prod-sub">Injectable — maximum efficacy</div></div></a>
+            </div>
+            <a class="am-view-all" href="/sexual-health">View all →</a>
+          </div>
+
+          <!-- col 2 -->
+          <div>
+            <div class="am-col-label">Desire &amp; Intimacy</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/sexual-health"><div class="am-prod-dot" style="background:#6a1058"></div><div><div class="am-prod-name">PT-141</div><div class="am-prod-sub">Desire + arousal peptide</div></div></a>
+              <a class="am-prod-item" href="/sexual-health"><div class="am-prod-dot" style="background:#982878"></div><div><div class="am-prod-name">Tadalafil + Oxytocin + PT-141</div><div class="am-prod-sub">Sublingual troche</div></div></a>
+              <a class="am-prod-item" href="/sexual-health"><div class="am-prod-dot" style="background:#c4889a"></div><div><div class="am-prod-name">Flibanserin (Addyi)</div><div class="am-prod-sub">Women’s daily desire treatment</div></div></a>
+            </div>
+            <a class="am-view-all" href="/sexual-health">View all →</a>
+          </div>
+
+          <!-- col 3: empty spacer to keep grid consistent -->
+          <div>
+            <div class="am-col-label" style="opacity:0">—</div>
+          </div>
+
+          <div class="am-col-divider"></div>
+
+          <!-- stacks col -->
+          <div class="am-stacks-col">
+            <div class="am-col-label" style="color:var(--c-sx)">Curated Protocols</div>
+            <div class="am-stacks-list">
+              <a class="am-stack-item" href="/sexual-health">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#f4dff0,#e8c0d8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="4" stroke="#982878" stroke-width="1.4"/><path d="M5 7h4" stroke="#c4889a" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+                <div><div class="am-stack-name">Performance Protocol</div><div class="am-stack-sub">Tadalafil + PT-141</div></div>
+              </a>
+              <a class="am-stack-item" href="/sexual-health">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#f4dff0,#e8c0d8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3c-2.2 0-4 1.8-4 4s1.8 4 4 4 4-1.8 4-4" stroke="#6a1058" stroke-width="1.4" stroke-linecap="round"/><path d="M9 3l2 2-2 2" stroke="#c4889a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="am-stack-name">Elite Performance Protocol</div><div class="am-stack-sub">Tadalafil + Oxytocin + PT-141 Troche</div></div>
+              </a>
+              <a class="am-stack-item" href="/sexual-health">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#f4dff0,#e8c0d8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3c2.2 1.2 3.5 2.8 3.5 4.5a3.5 3.5 0 01-7 0C3.5 5.8 4.8 4.2 7 3z" stroke="#982878" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="am-stack-name">Desire Protocol</div><div class="am-stack-sub">Flibanserin + PT-141</div></div>
+              </a>
+            </div>
+          </div>
+
+        </div>
+        <div class="am-mega-footer">
+          <div class="am-mega-quiz">
+            <span class="am-mega-quiz-text">Not sure where to start?</span>
+            <a class="am-mega-quiz-cta" href="/discover">Take the Discovery Quiz →</a>
+          </div>
+          <div class="am-mega-ctas">
+            <a class="am-mega-btn ghost" href="/sexual-health">Explore Stacks</a>
+            <a class="am-mega-btn solid" href="/sexual-health">Explore Products</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         AESTHETICS
+         3 cols: Anti-Aging / Skin Clarity + Hair / (spacer)
+    ══════════════════════════════════════════ -->
+    <div class="am-item" data-cat="aesthetics">
+      <button class="am-link">
+        Aesthetics
+        <svg class="am-caret" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="am-mega">
+        <div class="am-mega-body" style="grid-template-columns:1fr 1fr 1fr">
+
+          <!-- col 1 -->
+          <div>
+            <div class="am-col-label">Anti-Aging &amp; Glow</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#a01848"></div><div><div class="am-prod-name">Tretinoin Cream</div><div class="am-prod-sub">Gold-standard retinoid</div></div></a>
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#a01848"></div><div><div class="am-prod-name">Tretinoin + Niacinamide + HA</div><div class="am-prod-sub">Hydrating anti-aging cream</div></div></a>
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#c03870"></div><div><div class="am-prod-name">GHK-Cu Cream</div><div class="am-prod-sub">Peptide skin regeneration</div></div></a>
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#c03870"></div><div><div class="am-prod-name">Estriol Facial Cream</div><div class="am-prod-sub">Estriol + Niacinamide + GHK-Cu + HA</div></div></a>
+            </div>
+            <a class="am-view-all" href="/aesthetics">View all →</a>
+          </div>
+
+          <!-- col 2 -->
+          <div>
+            <div class="am-col-label">Skin Clarity</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#a01848"></div><div><div class="am-prod-name">Acne Cream</div><div class="am-prod-sub">Clindamycin + Niacinamide + Tretinoin</div></div></a>
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#c03870"></div><div><div class="am-prod-name">Hormonal Acne Cream</div><div class="am-prod-sub">Clindamycin + Spironolactone</div></div></a>
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#c03870"></div><div><div class="am-prod-name">Spironolactone</div><div class="am-prod-sub">Oral hormonal acne treatment</div></div></a>
+            </div>
+            <a class="am-view-all" href="/aesthetics">View all →</a>
+          </div>
+
+          <!-- col 3 -->
+          <div>
+            <div class="am-col-label">Hair</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#a01848"></div><div><div class="am-prod-name">Finasteride</div><div class="am-prod-sub">DHT blocker — hair retention</div></div></a>
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#c03870"></div><div><div class="am-prod-name">Oral Minoxidil</div><div class="am-prod-sub">Systemic hair growth</div></div></a>
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#d4876e"></div><div><div class="am-prod-name">Topical Minoxidil + Finasteride</div><div class="am-prod-sub">Targeted scalp solution</div></div></a>
+              <a class="am-prod-item" href="/aesthetics"><div class="am-prod-dot" style="background:#c03870"></div><div><div class="am-prod-name">Latisse (Bimatoprost)</div><div class="am-prod-sub">Lash growth serum</div></div></a>
+            </div>
+            <a class="am-view-all" href="/aesthetics">View all →</a>
+          </div>
+
+        </div>
+        <div class="am-mega-footer">
+          <div class="am-mega-quiz">
+            <span class="am-mega-quiz-text">Not sure where to start?</span>
+            <a class="am-mega-quiz-cta" href="/discover">Take the Discovery Quiz →</a>
+          </div>
+          <div class="am-mega-ctas">
+            <a class="am-mega-btn solid" href="/aesthetics">Explore Products</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         PLANS
+         Same gradient as Weight Loss (brand gradient)
+         3 cols: Combined / Training + Nutrition Only / Add-Ons
+    ══════════════════════════════════════════ -->
+    <div class="am-item" data-cat="plans">
+      <button class="am-link">
+        Plans
+        <svg class="am-caret" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="am-mega">
+        <div class="am-mega-body">
+
+          <!-- col 1: combined track -->
+          <div>
+            <div class="am-col-label">Training + Nutrition</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#1858c0"></div><div><div class="am-prod-name">Aura Core</div><div class="am-prod-sub">1x trainer + 1x nutritionist / month · $169/mo · 5% site-wide discount</div></div></a>
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#3090c8"></div><div><div class="am-prod-name">Aura Elevate</div><div class="am-prod-sub">Biweekly sessions, both specialists · $269/mo · 10% site-wide discount</div></div></a>
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Aura Complete</div><div class="am-prod-sub">Weekly sessions, full access · $419/mo · 15% site-wide discount</div></div></a>
+            </div>
+          </div>
+
+          <!-- col 2: single-track -->
+          <div>
+            <div class="am-col-label">Training Only</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#1858c0"></div><div><div class="am-prod-name">Core Training</div><div class="am-prod-sub">1x trainer session / month · $99/mo</div></div></a>
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#3090c8"></div><div><div class="am-prod-name">Elevate Training</div><div class="am-prod-sub">Biweekly sessions + updated plans · $179/mo</div></div></a>
+            </div>
+            <div style="height:16px"></div>
+            <div class="am-col-label">Nutrition Only</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#1858c0"></div><div><div class="am-prod-name">Core Nutrition</div><div class="am-prod-sub">1x nutritionist session / month · $109/mo</div></div></a>
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#3090c8"></div><div><div class="am-prod-name">Elevate Nutrition</div><div class="am-prod-sub">Biweekly sessions + updated plans · $199/mo</div></div></a>
+            </div>
+          </div>
+
+          <!-- col 3: add-ons + trial -->
+          <div>
+            <div class="am-col-label">Trials & Add-Ons</div>
+            <div class="am-prod-list">
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Dual Specialist Trial</div><div class="am-prod-sub">1 session each — trainer + nutritionist · $79</div></div></a>
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#38c0a8"></div><div><div class="am-prod-name">Single Specialist Trial</div><div class="am-prod-sub">1 intro session, your choice · $49</div></div></a>
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#60d0e8"></div><div><div class="am-prod-name">Extra 1-on-1 Session</div><div class="am-prod-sub">Any subscriber, either specialist · $45</div></div></a>
+              <a class="am-prod-item" href="/plans"><div class="am-prod-dot" style="background:#60d0e8"></div><div><div class="am-prod-name">Saturday Group Class</div><div class="am-prod-sub">Drop-in $25–35 · Subscriber add-on $15–20</div></div></a>
+            </div>
+          </div>
+
+          <div class="am-col-divider"></div>
+
+          <!-- stacks col: what's included across all plans -->
+          <div class="am-stacks-col">
+            <div class="am-col-label" style="color:var(--c-wl)">Every Plan Includes</div>
+            <div class="am-stacks-list">
+              <a class="am-stack-item" href="/plans">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#dceeff,#c8f0e8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-5" stroke="#1858c0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="am-stack-name">Licensed Specialists</div><div class="am-stack-sub">Certified trainer + registered dietician</div></div>
+              </a>
+              <a class="am-stack-item" href="/plans">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#dceeff,#c8f0e8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-5" stroke="#3090c8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="am-stack-name">Personalized Plans</div><div class="am-stack-sub">Custom workout + meal plans every cycle</div></div>
+              </a>
+              <a class="am-stack-item" href="/plans">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#dceeff,#c8f0e8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-5" stroke="#38c0a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="am-stack-name">Check-ins</div><div class="am-stack-sub">Progress tracking between sessions</div></div>
+              </a>
+              <a class="am-stack-item" href="/plans">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#dceeff,#c8f0e8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-5" stroke="#60d0e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="am-stack-name">Aura Community</div><div class="am-stack-sub">Discord access · Peer accountability</div></div>
+              </a>
+              <a class="am-stack-item" href="/plans">
+                <div class="am-stack-icon" style="background:linear-gradient(135deg,#dceeff,#c8f0e8)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-5" stroke="#1858c0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="am-stack-name">Member Discounts</div><div class="am-stack-sub">5–15% off all products site-wide, by tier</div></div>
+              </a>
+            </div>
+          </div>
+
+        </div>
+        <div class="am-mega-footer">
+          <div class="am-mega-quiz"></div>
+          <div class="am-mega-ctas">
+            <a class="am-mega-btn ghost" href="/plans">See All Plans</a>
+            <a class="am-mega-btn solid" href="/plans">Get Started</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="am-aux">
+    <a class="am-quiz-link" href="/discover">Take the Quiz</a>
+    <a class="am-cta" href="/patient-portal">Patient Portal</a>
+  </div>
+
+</nav>
+
+<!-- DEMO PREVIEW — remove in Webflow -->
+<div style="height:200px;background:#0e1a2e;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+  <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:500;background:linear-gradient(135deg,#1858c0,#3090c8,#38c0a8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">aura</div>
+  <div style="font-family:'Playfair Display',serif;font-size:16px;font-style:italic;color:rgba(255,255,255,0.45);">Hover the nav items above to preview dropdowns</div>
+</div>
+
+<div class="demo-body">
+  <div class="demo-note">
+    <strong>Developer notes —</strong><br><br>
+    <strong>Transparent nav:</strong> <code>class="nav--transparent"</code> on the <code>&lt;nav&gt;</code> for dark hero pages. Remove for interior pages.<br><br>
+    <strong>Category CTA:</strong> <code>data-category="peptides"</code> (or weight-loss / hormones / sexual-health / aesthetics) on <code>&lt;nav&gt;</code> shifts the Get Started pill to that gradient automatically.<br><br>
+    <strong>Hrefs:</strong> All links are placeholder slugs — swap for Webflow page paths before publishing.<br><br>
+    <strong>Positioning:</strong> Mega panels use <code>position: fixed</code> — they span full-width regardless of Webflow container nesting.
+  </div>
+</div>
+
+<script>
+(function () {
+  var nav = document.getElementById('am-nav');
+  var items = Array.prototype.slice.call(nav.querySelectorAll('.am-item[data-cat]'));
+  var openItem = null;
+
+  items.forEach(function (item) {
+    var drop = item.querySelector('.am-mega');
+    if (!drop) return;
+    var leaveTimer;
+
+    item.addEventListener('mouseenter', function () {
+      clearTimeout(leaveTimer);
+      if (openItem && openItem !== item) openItem.classList.remove('is-open');
+      item.classList.add('is-open');
+      openItem = item;
+    });
+
+    function startLeave() {
+      leaveTimer = setTimeout(function () {
+        item.classList.remove('is-open');
+        if (openItem === item) openItem = null;
+      }, 100);
+    }
+
+    item.addEventListener('mouseleave', startLeave);
+    drop.addEventListener('mouseenter', function () { clearTimeout(leaveTimer); });
+    drop.addEventListener('mouseleave', startLeave);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!nav.contains(e.target)) {
+      items.forEach(function (i) { i.classList.remove('is-open'); });
+      openItem = null;
+    }
+  });
+})();
+</script>
+</body>
+</html>

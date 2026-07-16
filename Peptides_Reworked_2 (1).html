@@ -1,0 +1,1271 @@
+<!--
+  AURA MEDS — PEPTIDES CATALOG + STACKS SECTIONS v3
+  Drop-in replacement for product catalog + stacks.
+  Body-only — no nav, no footer, no <html>/<head>/<body> tags.
+  Scoped CSS included. Mobile optimized.
+
+  RECONCILED TO CMS (products + stacks sheets):
+  01. Recovery & Repair              (7 products + 1 stack)
+  02. Body Composition & Performance (8 products + 2 stacks)
+  03. Longevity & Cellular Health    (9 products + 2 stacks)
+  04. Skin, Hair & Aesthetics        (0 products + 1 stack)
+  05. Brain Health & Cognitive       (4 products + 1 stack)
+  06. Sleep & Recovery               (1 product + 1 stack)
+  07. Immune Health                  (1 product + 1 stack)
+  08. Sexual Wellness                (2 products + 1 stack)
+  → 32 product cards, one per CMS product (each delivery method = its own card)
+  → 10 stacks
+
+  GRID: 3-col desktop · 2-col tablet · 1-col mobile  (matches Weight Loss page)
+-->
+
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+:root {
+  --grad:       linear-gradient(135deg, #1a0a3d, #5a189a, #c77dff, #48cae4);
+  --grad-btn:   linear-gradient(135deg, #5a189a, #c77dff, #48cae4);
+  --grad-text:  linear-gradient(135deg, #e0b4ff, #a78bfa, #48cae4);
+  --midnight:   #080614;
+  --white:      #ffffff;
+  --off:        #f7f5fc;
+  --text:       #0e0a1f;
+  --sub:        #6b5f80;
+  --border:     rgba(112,48,192,0.12);
+
+  /* Category accent colors */
+  --rec: #48cae4;
+  --bod: #5a189a;
+  --lon: #7b2ff7;
+  --ski: #c77dff;
+  --cog: #7030c0;
+  --slp: #3a86ff;
+  --imm: #1ab394;
+  --sex: #e05c8a;
+
+  /* Card image tints */
+  --img-rec: linear-gradient(145deg, rgba(72,202,228,0.11), rgba(123,47,247,0.06));
+  --img-bod: linear-gradient(145deg, rgba(90,24,154,0.11), rgba(72,202,228,0.07));
+  --img-lon: linear-gradient(145deg, rgba(123,47,247,0.10), rgba(199,125,255,0.07));
+  --img-ski: linear-gradient(145deg, rgba(199,125,255,0.10), rgba(123,47,247,0.07));
+  --img-cog: linear-gradient(145deg, rgba(112,48,192,0.10), rgba(72,202,228,0.07));
+  --img-slp: linear-gradient(145deg, rgba(58,134,255,0.10), rgba(112,48,192,0.07));
+  --img-imm: linear-gradient(145deg, rgba(26,179,148,0.10), rgba(72,202,228,0.07));
+  --img-sex: linear-gradient(145deg, rgba(224,92,138,0.10), rgba(199,125,255,0.07));
+}
+
+/* ═══════════════════════════════════════════
+   JUMP NAV
+══════════════════════════════════════════ */
+.cat-jump-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(247,245,252,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 64px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.cat-jump-nav::-webkit-scrollbar { display: none; }
+
+.jump-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  text-decoration: none;
+  color: var(--sub);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: color 0.18s, background 0.18s, border-color 0.18s;
+  flex-shrink: 0;
+}
+.jump-pill:hover {
+  background: rgba(112,48,192,0.06);
+  color: var(--text);
+  border-color: rgba(112,48,192,0.15);
+}
+.jump-pill.active {
+  color: var(--white);
+  border-color: transparent;
+}
+.jump-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Active pill colors per category */
+.jump-pill.active.jp-rec { background: #0a7fa8; }
+.jump-pill.active.jp-bod { background: var(--bod); }
+.jump-pill.active.jp-lon { background: var(--lon); }
+.jump-pill.active.jp-ski { background: #9b40d4; }
+.jump-pill.active.jp-cog { background: var(--cog); }
+.jump-pill.active.jp-slp { background: #2570e0; }
+.jump-pill.active.jp-imm { background: #0f8a70; }
+.jump-pill.active.jp-sex { background: #c0305e; }
+
+/* Dot colors */
+.dot-rec { background: var(--rec); }
+.dot-bod { background: var(--bod); }
+.dot-lon { background: var(--lon); }
+.dot-ski { background: var(--ski); }
+.dot-cog { background: var(--cog); }
+.dot-slp { background: var(--slp); }
+.dot-imm { background: var(--imm); }
+.dot-sex { background: var(--sex); }
+
+/* ═══════════════════════════════════════════
+   CATALOG WRAPPER
+══════════════════════════════════════════ */
+.peptides-catalog { font-family: 'DM Sans', sans-serif; background: var(--off); }
+
+/* ═══════════════════════════════════════════
+   CATEGORY SECTION SHELL
+══════════════════════════════════════════ */
+.cat-section { padding: 72px 0 0; }
+.cat-section.bg-white,
+.cat-section.bg-off   { background: var(--off); }
+
+.cat-header {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  max-width: 1296px;
+  margin: 0 auto 32px;
+  padding: 0 48px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.cat-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  display: block;
+  font-weight: 600;
+}
+.cat-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.cat-count { font-size: 13px; color: var(--sub); font-weight: 300; }
+
+/* ═══════════════════════════════════════════
+   PRODUCT GRID — 4-col default
+══════════════════════════════════════════ */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  box-sizing: border-box;
+  max-width: 1296px;
+  margin: 0 auto;
+  padding: 0 48px 56px;
+}
+
+/* ═══════════════════════════════════════════
+   PRODUCT CARD
+══════════════════════════════════════════ */
+.product-card {
+  background: var(--white);
+  border-radius: 18px;
+  border: 1px solid rgba(112,48,192,0.10);
+  overflow: hidden;
+  transition: transform 0.22s, box-shadow 0.22s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 56px rgba(90,24,154,0.11);
+}
+
+.card-image {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.card-image img { width: 100%; height: 100%; object-fit: cover; }
+.card-image-placeholder {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.28;
+  text-align: center;
+  line-height: 2;
+  color: var(--text);
+}
+
+.img-rec { background: var(--img-rec); }
+.img-bod { background: var(--img-bod); }
+.img-lon { background: var(--img-lon); }
+.img-ski { background: var(--img-ski); }
+.img-cog { background: var(--img-cog); }
+.img-slp { background: var(--img-slp); }
+.img-imm { background: var(--img-imm); }
+.img-sex { background: var(--img-sex); }
+
+.card-body {
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+.card-desc {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.6;
+  margin-bottom: 12px;
+  flex: 1;
+}
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+.card-tag  { font-size: 11px; color: var(--sub); opacity: 0.6; }
+.card-link {
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: gap 0.15s;
+  white-space: nowrap;
+}
+.card-link:hover { gap: 8px; }
+.link-rec { color: #0a9abf; }
+.link-bod { color: var(--bod); }
+.link-lon { color: var(--lon); }
+.link-ski { color: #9b40d4; }
+.link-cog { color: var(--cog); }
+.link-slp { color: #2570e0; }
+.link-imm { color: var(--imm); }
+.link-sex { color: #c0305e; }
+
+/* ═══════════════════════════════════════════
+   STACK BAND — light, contained (no full bleed)
+══════════════════════════════════════════ */
+.stack-band {
+  position: relative;
+  padding: 36px 0 40px;
+  background: transparent;
+  border: none;
+}
+
+
+.stack-band-label {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--sub);
+  opacity: 0.55;
+  display: block;
+  box-sizing: border-box;
+  max-width: 1296px;
+  margin: 0 auto 16px;
+  padding: 0 48px;
+  position: relative;
+  z-index: 2;
+}
+
+.stack-band-grid {
+  display: grid;
+  gap: 14px;
+  box-sizing: border-box;
+  max-width: 1296px;
+  margin: 0 auto;
+  padding: 0 48px;
+  position: relative;
+  z-index: 2;
+}
+.stack-band-grid.cols-1 { grid-template-columns: minmax(0, 560px); justify-content: start; }
+.stack-band-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+/* Per-category card tints — OG padding + border-radius preserved */
+.stack-card {
+  border-radius: 16px;
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.stack-card:hover {
+  transform: translateY(-2px);
+}
+.stack-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--grad);
+  opacity: 0.55;
+}
+
+/* Uniform stack card background across all bands */
+.stack-card { background: var(--white); border-color: var(--border); box-shadow: 0 4px 20px rgba(112,48,192,0.06); }
+.stack-card:hover { box-shadow: 0 14px 40px rgba(112,48,192,0.10); }
+
+
+/* Per-band label + cat colors */
+.band-rec  .stack-cat { color: rgba(72,202,228,0.65); }
+.band-bod  .stack-cat { color: rgba(90,24,154,0.55); }
+.band-lon  .stack-cat { color: rgba(123,47,247,0.55); }
+.band-ski  .stack-cat { color: rgba(199,125,255,0.65); }
+.band-cog  .stack-cat { color: rgba(112,48,192,0.55); }
+.band-slp  .stack-cat { color: rgba(58,134,255,0.60); }
+.band-imm  .stack-cat { color: rgba(26,179,148,0.65); }
+.band-sex  .stack-cat { color: rgba(224,92,138,0.65); }
+
+.stack-cat {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  display: block;
+}
+.stack-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.stack-compounds {
+  font-size: 11.5px;
+  color: var(--sub);
+  margin-bottom: 8px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
+}
+.stack-pitch {
+  font-size: 12.5px;
+  color: var(--sub);
+  line-height: 1.6;
+  margin-bottom: 14px;
+  font-weight: 300;
+}
+.stack-link {
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: gap 0.15s, opacity 0.15s;
+}
+.stack-link:hover { gap: 9px; opacity: 0.75; }
+
+/* Per-band link colors */
+.band-rec  .stack-link { color: #0a9abf; }
+.band-bod  .stack-link { color: var(--bod); }
+.band-lon  .stack-link { color: var(--lon); }
+.band-ski  .stack-link { color: #9b40d4; }
+.band-cog  .stack-link { color: var(--cog); }
+.band-slp  .stack-link { color: #2570e0; }
+.band-imm  .stack-link { color: var(--imm); }
+.band-sex  .stack-link { color: #c0305e; }
+
+/* ═══════════════════════════════════════════
+   SECTION DIVIDER
+══════════════════════════════════════════ */
+.grad-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border) 30%, var(--border) 70%, transparent);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ═══════════════════════════════════════════
+   FADE-IN ANIMATION
+══════════════════════════════════════════ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.48s ease, transform 0.48s ease;
+}
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE — TABLET (≤900px)  ·  matches Weight Loss
+══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .cat-jump-nav  { padding: 0 32px; }
+  .cat-section   { padding: 56px 0 0; }
+  .cat-header,
+  .cards-grid,
+  .stack-band-label,
+  .stack-band-grid { padding-left: 24px; padding-right: 24px; }
+  .cards-grid    { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .stack-band-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE — MOBILE (≤560px)  ·  matches Weight Loss
+══════════════════════════════════════════ */
+@media (max-width: 560px) {
+  .cat-jump-nav  { padding: 0 16px; height: 48px; gap: 4px; }
+  .jump-pill     { font-size: 11px; padding: 5px 11px; }
+  .cat-section   { padding: 44px 0 0; }
+  .cat-header,
+  .cards-grid,
+  .stack-band-label,
+  .stack-band-grid { padding-left: 20px; padding-right: 20px; }
+  .cards-grid    { grid-template-columns: 1fr; gap: 12px; }
+  .cat-title     { font-size: 24px; }
+  .stack-band-grid.cols-1,
+  .stack-band-grid.cols-2 { grid-template-columns: 1fr; }
+  .stack-name    { font-size: 18px; }
+}
+</style>
+
+<!-- ═══════════════════════════════════════
+     JUMP NAV — sticky, above catalog
+════════════════════════════════════════ -->
+<nav class="cat-jump-nav" id="peptides-jump-nav" aria-label="Jump to category">
+  <a href="#recovery-repair" class="jump-pill jp-rec active">
+    <span class="jump-dot dot-rec"></span>Recovery &amp; Repair
+  </a>
+  <a href="#body-comp" class="jump-pill jp-bod">
+    <span class="jump-dot dot-bod"></span>Body Composition
+  </a>
+  <a href="#longevity" class="jump-pill jp-lon">
+    <span class="jump-dot dot-lon"></span>Longevity
+  </a>
+  <a href="#skin-hair" class="jump-pill jp-ski">
+    <span class="jump-dot dot-ski"></span>Skin &amp; Hair
+  </a>
+  <a href="#cognitive" class="jump-pill jp-cog">
+    <span class="jump-dot dot-cog"></span>Brain Health
+  </a>
+  <a href="#sleep" class="jump-pill jp-slp">
+    <span class="jump-dot dot-slp"></span>Sleep
+  </a>
+  <a href="#immune" class="jump-pill jp-imm">
+    <span class="jump-dot dot-imm"></span>Immune
+  </a>
+  <a href="#sexual-wellness" class="jump-pill jp-sex">
+    <span class="jump-dot dot-sex"></span>Sexual Wellness
+  </a>
+</nav>
+
+<div class="peptides-catalog">
+
+<!-- ═══════════════════════════════════════
+     SECTION 01 — RECOVERY & REPAIR
+     bg-white · 6 products · 2 stacks
+════════════════════════════════════════ -->
+<div class="cat-section bg-white" id="recovery-repair">
+  <div class="cat-header fade-in">
+    <div>
+      <span class="cat-eyebrow" style="color: #0a9abf;">Category 01</span>
+      <div class="cat-title">Recovery &amp; Repair</div>
+      <div class="cat-count">7 therapies · Tissue healing, inflammation control, musculoskeletal repair</div>
+    </div>
+  </div>
+  <div class="cards-grid">
+
+    <div class="product-card fade-in">
+      <div class="card-image img-rec">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">BPC-157 Injection</div>
+        <div class="card-desc">A provider-guided peptide commonly used to support recovery, mobility, and connective tissue health via subcutaneous injection.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/bpc-157-injection" class="card-link link-rec">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-rec">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">BPC-157 Capsules</div>
+        <div class="card-desc">A convenient oral option for provider-guided recovery and connective tissue support — no injections required.</div>
+        <div class="card-footer">
+          <span class="card-tag">Oral Capsule</span>
+          <a href="/products/bpc-157-capsules" class="card-link link-rec">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-rec">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">TB-500</div>
+        <div class="card-desc">A provider-guided peptide commonly used to support mobility, flexibility, and healthy soft tissue function.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/tb-500" class="card-link link-rec">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-rec">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">KPV</div>
+        <div class="card-desc">A provider-guided peptide used to support recovery and healthy inflammatory balance.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/kpv" class="card-link link-rec">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-rec">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">BPC-157 + TB-500</div>
+        <div class="card-desc">Two complementary recovery peptides in one pre-blended, provider-guided injection for mobility and tissue support.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Premixed</span>
+          <a href="/products/bpc-157-tb-500-blend" class="card-link link-rec">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-rec">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">BPC-157 + KPV + TB-500</div>
+        <div class="card-desc">A pre-blended, provider-guided trio supporting connective tissue health, mobility, and whole-body recovery.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Premixed</span>
+          <a href="/products/bpc-kpv-tb500-blend" class="card-link link-rec">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-rec">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">BPC-157 + GHK-Cu + KPV + TB-500</div>
+        <div class="card-desc">An advanced four-peptide blend for broad, provider-guided support of tissue health, mobility, and recovery.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Premixed</span>
+          <a href="/products/recovery-quad-blend" class="card-link link-rec">View →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Recovery Band — teal-navy tint -->
+<div class="stack-band band-rec">
+  <span class="stack-band-label">Curated Recovery Programs</span>
+  <div class="stack-band-grid cols-1">
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Advanced Recovery Program</span>
+      <div class="stack-name">Regeneration Protocol</div>
+      <div class="stack-compounds">BPC-157 · GHK-Cu · KPV · TB-500 · NAD+</div>
+      <div class="stack-pitch">A premium provider-guided peptide program designed to support recovery, connective tissue health, cellular wellness, and long-term vitality.</div>
+      <a href="/stacks/regeneration-protocol" class="stack-link">View program →</a>
+    </div>
+  </div>
+</div>
+
+<div class="grad-divider"></div>
+<!-- ═══════════════════════════════════════
+     SECTION 02 — BODY COMPOSITION & PERFORMANCE
+     bg-off · 7 products · 2 stacks
+════════════════════════════════════════ -->
+<div class="cat-section bg-off" id="body-comp">
+  <div class="cat-header fade-in">
+    <div>
+      <span class="cat-eyebrow" style="color: var(--bod);">Category 02</span>
+      <div class="cat-title">Body Composition &amp; Performance</div>
+      <div class="cat-count">8 therapies · Growth hormone optimization, lean muscle, fat reduction</div>
+    </div>
+  </div>
+  <div class="cards-grid">
+
+    <div class="product-card fade-in">
+      <div class="card-image img-bod">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Sermorelin</div>
+        <div class="card-desc">A provider-guided peptide that supports the body's natural growth hormone production for recovery and vitality.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/sermorelin" class="card-link link-bod">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-bod">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">CJC-1295 + Ipamorelin</div>
+        <div class="card-desc">Two complementary peptides that support natural growth hormone signaling, recovery, and body composition.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Premixed</span>
+          <a href="/products/cjc-1295-ipamorelin" class="card-link link-bod">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-bod">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Tesamorelin</div>
+        <div class="card-desc">A provider-guided peptide commonly used to support healthy body composition and metabolic wellness.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/tesamorelin" class="card-link link-bod">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-bod">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Tesamorelin + Ipamorelin</div>
+        <div class="card-desc">A complementary blend supporting body composition, recovery, and natural growth hormone production.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Premixed</span>
+          <a href="/products/tesamorelin-ipamorelin-blend" class="card-link link-bod">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-bod">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">MOTS-C</div>
+        <div class="card-desc">A mitochondrial peptide used to support healthy metabolism, cellular energy, and vitality.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/mots-c" class="card-link link-bod">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-bod">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">MOTS-C + Tesamorelin</div>
+        <div class="card-desc">Two complementary peptides supporting metabolic wellness and healthy body composition.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Premixed</span>
+          <a href="/products/mots-c-tesamorelin-blend" class="card-link link-bod">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-bod">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">5-Amino-1MQ Injection</div>
+        <div class="card-desc">An innovative provider-guided peptide used to support healthy metabolism and overall wellness.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/5-amino-1mq-injection" class="card-link link-bod">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-bod">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">5-Amino-1MQ Capsules</div>
+        <div class="card-desc">A convenient daily oral option for provider-guided metabolic wellness support.</div>
+        <div class="card-footer">
+          <span class="card-tag">Oral Capsule</span>
+          <a href="/products/5-amino-1mq-capsules" class="card-link link-bod">View →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Body Comp Band — purple-navy tint -->
+<div class="stack-band band-bod">
+  <span class="stack-band-label">Curated Body Composition Programs</span>
+  <div class="stack-band-grid cols-2">
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Performance Program</span>
+      <div class="stack-name">Peak Performance Protocol</div>
+      <div class="stack-compounds">CJC-1295 + Ipamorelin · NAD+</div>
+      <div class="stack-pitch">A provider-guided peptide protocol designed to support natural growth hormone production, recovery, lean body composition, and long-term vitality.</div>
+      <a href="/stacks/peak-performance-protocol" class="stack-link">View program →</a>
+    </div>
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Body Recomposition Program</span>
+      <div class="stack-name">Metabolic Performance Protocol</div>
+      <div class="stack-compounds">MOTS-C + Tesamorelin · 5-Amino-1MQ</div>
+      <div class="stack-pitch">A provider-guided peptide protocol designed to support metabolic wellness, energy utilization, and healthy body composition.</div>
+      <a href="/stacks/metabolic-performance-protocol" class="stack-link">View program →</a>
+    </div>
+  </div>
+</div>
+
+<div class="grad-divider"></div>
+<!-- ═══════════════════════════════════════
+     SECTION 03 — LONGEVITY & CELLULAR HEALTH
+     bg-white · 8 products · 2 stacks
+════════════════════════════════════════ -->
+<div class="cat-section bg-white" id="longevity">
+  <div class="cat-header fade-in">
+    <div>
+      <span class="cat-eyebrow" style="color: var(--lon);">Category 03</span>
+      <div class="cat-title">Longevity &amp; Cellular Health</div>
+      <div class="cat-count">9 therapies · Cellular energy, DNA repair, biological age optimization</div>
+    </div>
+  </div>
+  <div class="cards-grid">
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">NAD+ Injection</div>
+        <div class="card-desc">One of the most popular longevity therapies — supporting cellular energy, healthy aging, and mental clarity.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/nad-injection" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">NAD+ Nasal Spray</div>
+        <div class="card-desc">A convenient, needle-free option supporting cellular energy and healthy aging.</div>
+        <div class="card-footer">
+          <span class="card-tag">Nasal Spray</span>
+          <a href="/products/nad-nasal-spray" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">GHK-Cu</div>
+        <div class="card-desc">A copper peptide used to support healthy skin, connective tissue, and overall vitality.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/ghk-cu" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">GHK-Cu + Epithalon</div>
+        <div class="card-desc">A complementary blend supporting healthy aging, tissue maintenance, and skin health.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Premixed</span>
+          <a href="/products/ghk-cu-epithalon-blend" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Epithalon</div>
+        <div class="card-desc">A provider-guided peptide used to support healthy aging and long-term cellular wellness.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Quarterly Cycle</span>
+          <a href="/products/epithalon" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Glutathione</div>
+        <div class="card-desc">A naturally occurring compound that supports antioxidant defenses and healthy cellular function.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/glutathione" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Low Dose Naltrexone</div>
+        <div class="card-desc">A provider-guided low-dose therapy used to support overall wellness and healthy immune regulation.</div>
+        <div class="card-footer">
+          <span class="card-tag">Oral Capsule · 1–4.5mg</span>
+          <a href="/products/low-dose-naltrexone" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Methylene Blue</div>
+        <div class="card-desc">A provider-guided therapy used to support cellular energy and cognitive wellness.</div>
+        <div class="card-footer">
+          <span class="card-tag">Oral Capsule</span>
+          <a href="/products/methylene-blue" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-lon">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">SS-31</div>
+        <div class="card-desc">An investigational peptide used to support mitochondrial health and cellular resilience.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/ss-31" class="card-link link-lon">View →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Longevity Band — violet-navy tint -->
+<div class="stack-band band-lon">
+  <span class="stack-band-label">Curated Longevity Programs</span>
+  <div class="stack-band-grid cols-2">
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Longevity Program</span>
+      <div class="stack-name">Longevity Protocol</div>
+      <div class="stack-compounds">NAD+ · GHK-Cu · Epithalon</div>
+      <div class="stack-pitch">A provider-guided longevity protocol focused on supporting cellular wellness, tissue health, and long-term vitality.</div>
+      <a href="/stacks/longevity-protocol" class="stack-link">View program →</a>
+    </div>
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Cellular Renewal Program</span>
+      <div class="stack-name">Cellular Renewal Protocol</div>
+      <div class="stack-compounds">Epithalon · NAD+ · Low Dose Naltrexone</div>
+      <div class="stack-pitch">A provider-guided wellness protocol designed to support cellular health, immune wellness, and healthy aging.</div>
+      <a href="/stacks/cellular-renewal-protocol" class="stack-link">View program →</a>
+    </div>
+  </div>
+</div>
+
+<div class="grad-divider"></div>
+<!-- ═══════════════════════════════════════
+     SECTION 04 — SKIN, HAIR & AESTHETICS
+     bg-off · 2 products · 1 stack
+════════════════════════════════════════ -->
+<div class="cat-section bg-off" id="skin-hair" style="padding-bottom: 8px;">
+  <div class="cat-header fade-in">
+    <div>
+      <span class="cat-eyebrow" style="color: var(--ski);">Category 04</span>
+      <div class="cat-title">Skin, Hair &amp; Aesthetics</div>
+      <div class="cat-count">Curated program · Collagen renewal, skin elasticity, structural anti-aging</div>
+    </div>
+  </div>
+</div>
+
+<!-- Skin Band — lavender-navy tint -->
+<div class="stack-band band-ski">
+  <span class="stack-band-label">Curated Aesthetics Programs</span>
+  <div class="stack-band-grid cols-1">
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Aesthetics Program</span>
+      <div class="stack-name">Radiance Protocol</div>
+      <div class="stack-compounds">GHK-Cu · Epithalon · Glutathione</div>
+      <div class="stack-pitch">A provider-guided protocol designed to support skin health, tissue maintenance, and overall vitality.</div>
+      <a href="/stacks/radiance-protocol" class="stack-link">View program →</a>
+    </div>
+  </div>
+</div>
+
+<div class="grad-divider"></div>
+<!-- ═══════════════════════════════════════
+     SECTION 05 — BRAIN HEALTH & COGNITIVE PERFORMANCE
+     bg-white · 4 products · 1 stack
+════════════════════════════════════════ -->
+<div class="cat-section bg-white" id="cognitive">
+  <div class="cat-header fade-in">
+    <div>
+      <span class="cat-eyebrow" style="color: var(--cog);">Category 05</span>
+      <div class="cat-title">Brain Health &amp; Cognitive Performance</div>
+      <div class="cat-count">4 compounds · Focus, memory, stress resilience, cognitive clarity</div>
+    </div>
+  </div>
+  <div class="cards-grid">
+
+    <div class="product-card fade-in">
+      <div class="card-image img-cog">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Semax</div>
+        <div class="card-desc">A needle-free peptide used to support focus, mental clarity, and cognitive performance.</div>
+        <div class="card-footer">
+          <span class="card-tag">Nasal Spray</span>
+          <a href="/products/semax" class="card-link link-cog">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-cog">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Semax + Selank</div>
+        <div class="card-desc">Two complementary nootropic peptides supporting focus, cognitive performance, and emotional wellness.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Premixed</span>
+          <a href="/products/semax-selank-blend" class="card-link link-cog">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-cog">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Dihexa</div>
+        <div class="card-desc">An investigational peptide used to support cognitive wellness and long-term neurological health.</div>
+        <div class="card-footer">
+          <span class="card-tag">Oral Capsule</span>
+          <a href="/products/dihexa" class="card-link link-cog">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-cog">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Dihexa + Tesofensine</div>
+        <div class="card-desc">A provider-guided combination supporting cognitive wellness and metabolic performance.</div>
+        <div class="card-footer">
+          <span class="card-tag">Oral Capsule</span>
+          <a href="/products/dihexa-tesofensine" class="card-link link-cog">View →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Cognitive Band — deep indigo-navy tint -->
+<div class="stack-band band-cog">
+  <span class="stack-band-label">Curated Cognitive Programs</span>
+  <div class="stack-band-grid cols-1">
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Cognitive Performance Program</span>
+      <div class="stack-name">Cognitive Performance Protocol</div>
+      <div class="stack-compounds">Semax · NAD+</div>
+      <div class="stack-pitch">A provider-guided protocol designed to support mental performance, focus, and overall cognitive wellness.</div>
+      <a href="/stacks/cognitive-performance-protocol" class="stack-link">View program →</a>
+    </div>
+  </div>
+</div>
+
+<div class="grad-divider"></div>
+<!-- ═══════════════════════════════════════
+     SECTION 06 — SLEEP & RECOVERY
+     bg-off · 1 product · 1 stack
+════════════════════════════════════════ -->
+<div class="cat-section bg-off" id="sleep">
+  <div class="cat-header fade-in">
+    <div>
+      <span class="cat-eyebrow" style="color: var(--slp);">Category 06</span>
+      <div class="cat-title">Sleep &amp; Recovery</div>
+      <div class="cat-count">1 compound · Deep sleep architecture, HPA axis regulation, non-sedative sleep support</div>
+    </div>
+  </div>
+  <div class="cards-grid">
+
+    <div class="product-card fade-in">
+      <div class="card-image img-slp">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">DSIP</div>
+        <div class="card-desc">A provider-guided peptide used to support restorative sleep and overnight recovery.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/dsip" class="card-link link-slp">View →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Sleep Band — blue-navy tint -->
+<div class="stack-band band-slp">
+  <span class="stack-band-label">Curated Sleep Programs</span>
+  <div class="stack-band-grid cols-1">
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Sleep Program</span>
+      <div class="stack-name">Deep Recovery Protocol</div>
+      <div class="stack-compounds">DSIP · Low Dose Naltrexone</div>
+      <div class="stack-pitch">A provider-guided protocol designed to support healthy sleep, overnight recovery, and long-term wellness.</div>
+      <a href="/stacks/deep-recovery-protocol" class="stack-link">View program →</a>
+    </div>
+  </div>
+</div>
+
+<div class="grad-divider"></div>
+<!-- ═══════════════════════════════════════
+     SECTION 07 — IMMUNE HEALTH
+     bg-white · 1 product · 1 stack
+════════════════════════════════════════ -->
+<div class="cat-section bg-white" id="immune" style="padding-bottom: 0;">
+  <div class="cat-header fade-in">
+    <div>
+      <span class="cat-eyebrow" style="color: var(--imm);">Category 07</span>
+      <div class="cat-title">Immune Health</div>
+      <div class="cat-count">1 compound · Immune modulation, T-cell activation, antiviral defense</div>
+    </div>
+  </div>
+  <div class="cards-grid">
+
+    <div class="product-card fade-in">
+      <div class="card-image img-imm">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Thymosin Alpha-1</div>
+        <div class="card-desc">A provider-guided peptide used to support healthy immune system function.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · Monthly Subscription</span>
+          <a href="/products/thymosin-alpha-1" class="card-link link-imm">View →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Immune Band — teal-navy tint -->
+<div class="stack-band band-imm">
+  <span class="stack-band-label">Curated Immune Programs</span>
+  <div class="stack-band-grid cols-1">
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Immune Program</span>
+      <div class="stack-name">Immune Resilience Protocol</div>
+      <div class="stack-compounds">Thymosin Alpha-1 · Glutathione</div>
+      <div class="stack-pitch">A provider-guided wellness protocol focused on supporting healthy immune function and overall wellness.</div>
+      <a href="/stacks/immune-resilience-protocol" class="stack-link">View program →</a>
+    </div>
+  </div>
+</div>
+
+<div class="grad-divider"></div>
+<!-- ═══════════════════════════════════════
+     SECTION 08 — SEXUAL WELLNESS
+     bg-off · 2 products · 1 stack
+════════════════════════════════════════ -->
+<div class="cat-section bg-off" id="sexual-wellness" style="padding-bottom: 80px;">
+  <div class="cat-header fade-in">
+    <div>
+      <span class="cat-eyebrow" style="color: var(--sex);">Category 08</span>
+      <div class="cat-title">Sexual Wellness</div>
+      <div class="cat-count">2 compounds · Libido, arousal, hormonal drive, sexual motivation</div>
+    </div>
+  </div>
+  <div class="cards-grid">
+
+    <div class="product-card fade-in">
+      <div class="card-image img-sex">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">PT-141</div>
+        <div class="card-desc">A provider-guided peptide supporting intimacy, desire, and sexual wellness for men and women.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable · One-Time / Monthly</span>
+          <a href="/products/pt-141" class="card-link link-sex">View →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card fade-in">
+      <div class="card-image img-sex">
+        <div class="card-image-placeholder">Product Image<br>Vial / Packaging</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Kisspeptin</div>
+        <div class="card-desc">A provider-guided peptide supporting reproductive hormone signaling and sexual wellness.</div>
+        <div class="card-footer">
+          <span class="card-tag">Injectable</span>
+          <a href="/products/kisspeptin" class="card-link link-sex">View →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Sexual Wellness Band — rose tint -->
+<div class="stack-band band-sex">
+  <span class="stack-band-label">Curated Sexual Wellness Programs</span>
+  <div class="stack-band-grid cols-1">
+    <div class="stack-card fade-in">
+      <span class="stack-cat">Sexual Wellness Program</span>
+      <div class="stack-name">Vitality Protocol</div>
+      <div class="stack-compounds">PT-141 · Kisspeptin</div>
+      <div class="stack-pitch">A provider-guided sexual wellness protocol designed to support desire, intimacy, and reproductive hormone wellness.</div>
+      <a href="/stacks/vitality-protocol" class="stack-link">View program →</a>
+    </div>
+  </div>
+</div>
+
+</div><!-- /peptides-catalog -->
+
+<script>
+(function() {
+  /* ── Scroll fade-in ── */
+  const fadeObserver = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); fadeObserver.unobserve(e.target); }
+    }),
+    { threshold: 0.07, rootMargin: '0px 0px -32px 0px' }
+  );
+  document.querySelectorAll('.fade-in').forEach((el, i) => {
+    el.style.transitionDelay = (i % 3) * 0.065 + 's';
+    fadeObserver.observe(el);
+  });
+
+  /* ── Active jump pill on scroll ── */
+  const sections = [
+    { id: 'recovery-repair',  pill: 'jp-rec' },
+    { id: 'body-comp',        pill: 'jp-bod' },
+    { id: 'longevity',        pill: 'jp-lon' },
+    { id: 'skin-hair',        pill: 'jp-ski' },
+    { id: 'cognitive',        pill: 'jp-cog' },
+    { id: 'sleep',            pill: 'jp-slp' },
+    { id: 'immune',           pill: 'jp-imm' },
+    { id: 'sexual-wellness',  pill: 'jp-sex' },
+  ];
+  const pills = document.querySelectorAll('.jump-pill');
+
+  function setActive(cls) {
+    pills.forEach(p => p.classList.remove('active'));
+    const active = document.querySelector('.jump-pill.' + cls);
+    if (active) {
+      active.classList.add('active');
+      active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }
+
+  const sectionObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const match = sections.find(s => s.id === e.target.id);
+          if (match) setActive(match.pill);
+        }
+      });
+    },
+    { threshold: 0.25 }
+  );
+
+  sections.forEach(s => {
+    const el = document.getElementById(s.id);
+    if (el) sectionObserver.observe(el);
+  });
+
+  /* ── Smooth scroll for jump pills ── */
+  document.querySelectorAll('.jump-pill').forEach(pill => {
+    pill.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        const navH = document.getElementById('peptides-jump-nav')?.offsetHeight || 52;
+        const top = target.getBoundingClientRect().top + window.scrollY - navH - 12;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+})();
+</script>
